@@ -139,7 +139,7 @@
        na próxima abertura, cada navegador aplica o seed
        novo sozinho (pedidos e senha do painel são mantidos).
        Veja o README, seção "Como o site se atualiza". */
-    VERSION: '2026-12-08-05',
+    VERSION: '2026-12-08-06',
     DEFAULT_SETTINGS,
     build() {
       return {

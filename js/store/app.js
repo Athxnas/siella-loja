@@ -185,6 +185,92 @@
     return `<h1 class="${cls}">${inner}</h1>`;
   }
 
+  /* Sobre: cada palavra do texto vira um span para a revelação ligada
+     à rolagem; palavras-chave ganham itálico serifado + sublinhado
+     dourado. O texto em si não muda — só a marcação ao redor dele. */
+  const ABOUT_KEY_WORDS = ['detalhes', 'diamantino'];
+  function aboutWordsHTML(text) {
+    return String(text || '').split(/\s+/).filter(Boolean).map((w) => {
+      const core = w.replace(/^[«"“(]+|[.,;:!?…"”")]+$/g, '').toLowerCase();
+      const key = ABOUT_KEY_WORDS.includes(core) ? ' about__word--key' : '';
+      return `<span class="about__word${key}">${esc(w)}</span>`;
+    }).join(' ');
+  }
+
+  /* Dados de contato do lado direito, com ícones discretos. */
+  function contactRowsHTML(s) {
+    const rows = [
+      [s.phone, Icons.phone],
+      [s.email, Icons.mail],
+      [s.address, Icons.pin],
+      [s.hours, Icons.clock],
+    ].filter(([v]) => v);
+    if (!rows.length) return '';
+    return `<ul class="about__contact">${rows.map(([v, icon]) => `<li>${icon}<span>${esc(v)}</span></li>`).join('')}</ul>`;
+  }
+
+  /* Sobre: revelação do texto ligada à rolagem (palavra por palavra).
+     As palavras nascem visíveis no CSS (--wp: 1); o JS só ajusta o
+     progresso enquanto a seção passa pela tela. Sem IntersectionObserver
+     ou com prefers-reduced-motion, o texto aparece inteiro de uma vez. */
+  let aboutTextEl = null;
+  let aboutWords = [];
+  let aboutActive = false;
+  let aboutTicking = false;
+  let aboutObserver = null;
+  function updateAboutWords() {
+    aboutTicking = false;
+    if (!aboutTextEl || !aboutWords.length) return;
+    const rect = aboutTextEl.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    /* Progresso pelo topo do texto na tela: 0 quando entra (90% da
+       altura) e 1 quando chega a 30% — assim a revelação sempre
+       completa, mesmo com a seção perto do fim da página (onde não há
+       rolagem suficiente para o topo chegar a 0). */
+    const p = Math.min(1, Math.max(0, (0.9 * vh - rect.top) / (0.6 * vh)));
+    const n = aboutWords.length;
+    for (let i = 0; i < n; i++) {
+      aboutWords[i].style.setProperty('--wp', Math.min(1, Math.max(0, p * n - i)).toFixed(3));
+    }
+  }
+  function onAboutScroll() {
+    if (!aboutActive || aboutTicking) return;
+    aboutTicking = true;
+    requestAnimationFrame(updateAboutWords);
+  }
+  function setupAboutScroll() {
+    const text = qs('#view .about__text');
+    const section = qs('#view .about');
+    aboutTextEl = text;
+    aboutWords = text ? Array.from(text.querySelectorAll('.about__word')) : [];
+    if (!section || !text) return;
+    // a itálica serifada das palavras-chave (mesma fonte do título)
+    if (Theme && typeof Theme.loadAccentItalic === 'function') Theme.loadAccentItalic();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      section.classList.add('is-inview');
+      return;
+    }
+    if (!aboutObserver) {
+      aboutObserver = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-inview');
+            aboutActive = true;
+            updateAboutWords();
+          } else {
+            aboutActive = false;
+          }
+        });
+      }, { threshold: 0 });
+      window.addEventListener('scroll', onAboutScroll, { passive: true });
+      window.addEventListener('resize', onAboutScroll, { passive: true });
+    } else {
+      aboutObserver.disconnect();
+      aboutActive = false;
+    }
+    aboutObserver.observe(section);
+  }
+
   /* Revelação suave ao rolar: os elementos só ganham o estado
      inicial (.reveal) via JS; sem JS, tudo fica visível. */
   let revealObserver = null;
@@ -205,6 +291,7 @@
       el.style.setProperty('--reveal-delay', `${Math.min(Math.max(sibs.indexOf(el), 0), 5) * 70}ms`);
       revealObserver.observe(el);
     });
+    setupAboutScroll();
   }
 
   function homeView() {
@@ -269,10 +356,14 @@
       </section>` : ''}
 
       <section class="container section about" id="contato">
-        <p class="about__text">${esc(s.description)}</p>
+        <div class="about__main">
+          <p class="eyebrow about__eyebrow">Sobre a Siella</p>
+          <span class="about__rule" aria-hidden="true"></span>
+          <p class="about__text">${aboutWordsHTML(s.description)}</p>
+        </div>
         <div class="about__side">
           ${wa ? `<a class="btn btn--primary btn--lg" href="${esc(wa)}" target="_blank" rel="noopener">${Icons.whatsapp}Falar no WhatsApp</a>` : ''}
-          ${[s.phone, s.email, s.address, s.hours].filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}
+          ${contactRowsHTML(s)}
         </div>
       </section>`;
   }
