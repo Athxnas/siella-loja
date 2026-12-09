@@ -4,6 +4,7 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Novidades desta versão
 
+- **Catálogo real da Siella:** o catálogo de exemplo (roupas genéricas) foi substituído pelos 9 acessórios da loja, com as fotos enviadas pelo lojista em `img/produtos/` e os títulos e descrições prontos: 4 conjuntos (pedra rosa, ponto de luz grafite, flor cristal e pedra azul celeste), brinco gota, presilha banana, bracelete cruzado, anel de pedra colorida e pulseira riviera. Só existe a categoria **Acessórios**. **Atenção: preço está R$ 0,00 e estoque 10 em todos os produtos — são placeholders.** O lojista ainda vai informar os valores reais; ajuste em Painel > Produtos antes de republicar. **Quem já usava a versão anterior e tem dados salvos no navegador continua vendo o catálogo antigo** (os dados ficam no `localStorage`): para ver o catálogo novo, use **Dados e segurança > Apagar catálogo e pedidos** e recarregue, ou abra o site em um navegador limpo.
 - **Identidade Siella:** a loja agora nasce com o nome Siella, o logotipo dourado sobre vermelho (em `img/logo-siella.jpg`, também no cabeçalho, no rodapé e no painel) e o ícone da aba do navegador com o mesmo logo (favicon em vários tamanhos + `favicon.ico`). Paleta padrão quente: fundo creme `#f8f3ea`, texto quase-preto `#221c12`, vermelho Siella `#74020c` e dourado `#c9a227`, com a fonte Luxo (DM Serif Display + DM Sans). Há também um preset novo chamado **Siella** em Personalizar loja > Cores.
 - **Navegação estilo joalheria:** faixa de anúncio no topo com a frase da loja, cabeçalho que ganha sombra ao rolar, menu com sublinhado que cresce da esquerda para a direita, e submenu de categorias ao passar o mouse sobre Loja (no celular, as categorias aparecem dentro do menu aberto). A troca de tela tem um fade leve.
 - **Visual mais natural:** mais respiro entre as seções, micro-rótulos em caixa alta (“Nossas peças”, “Ofertas”), cards mais limpos com a imagem protagonista, preço com menos peso visual, botões mais retangulares e em caixa alta na vitrine, e rodapé com o logotipo. Nada de gradientes chamativos ou enfeites genéricos.
@@ -18,7 +19,7 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 **Todos os dados (produtos, pedidos, configurações, fotos) ficam no `localStorage` do navegador de quem administra.** Isso tem uma consequência importante:
 
-- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá apenas os produtos de exemplo.
+- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 9 acessórios da Siella).
 - Esta versão é ideal para **testar, aprender, apresentar e montar o catálogo**. Para vender de verdade a clientes reais, é preciso conectar um banco de dados (próxima seção).
 - Se você limpar os dados do navegador, tudo some. Use **Dados e segurança > Exportar backup** com frequência.
 
@@ -34,7 +35,7 @@ A senha do painel também fica no navegador e **não é segurança real**. Ela s
 
 1. Abra `admin.html`. No primeiro acesso você cria a senha (mínimo 8 caracteres).
 2. Vá em **Personalizar loja** e preencha o **número de WhatsApp** (sem ele a loja não consegue finalizar pedidos). Aproveite para trocar nome, logotipo, banner, cores e textos.
-3. Em **Dados e segurança > Apagar catálogo e pedidos**, remova os produtos de exemplo e cadastre os seus em **Categorias** e **Produtos**.
+3. Em **Dados e segurança > Apagar catálogo e pedidos**, você volta ao catálogo padrão (os 9 acessórios) e pode cadastrar os seus em **Categorias** e **Produtos**.
 
 ## Como funciona o pedido
 
@@ -59,7 +60,7 @@ css/    base.css (tokens e componentes) · store.css · admin.css
 js/core/
   storage.js      adaptador de armazenamento (localStorage)
   repository.js   acesso aos dados + regras (estoque, status, indicadores)
-  seed.js         configurações padrão e produtos de exemplo
+  seed.js         configurações padrão e catálogo da loja (9 acessórios Siella)
   images.js       silhuetas provisórias e redução de fotos enviadas
   theme.js        aplica as cores salvas
   utils.js        formatação, ícones, modais, avisos

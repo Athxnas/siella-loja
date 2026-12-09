@@ -1,7 +1,10 @@
 /* =========================================================
-   seed.js — configurações padrão e dados de exemplo
-   Os produtos de exemplo servem para você ver a loja
-   funcionando. Remova-os em Painel > Dados e backup.
+   seed.js — configurações padrão e catálogo da loja
+   Catálogo real da Siella: os 9 acessórios com as fotos
+   enviadas pelo lojista (img/produtos/).
+   ATENÇÃO: preço 0 e estoque 10 são PLACEHOLDERS — o
+   lojista ainda vai informar os valores reais. Ajuste em
+   Painel > Produtos (ou aqui, antes de republicar).
    ========================================================= */
 (function (global) {
   'use strict';
@@ -31,12 +34,6 @@
   };
 
   const CATEGORIES = [
-    { id: 'cat_camisetas', name: 'Camisetas' },
-    { id: 'cat_camisas', name: 'Camisas' },
-    { id: 'cat_calcas', name: 'Calças' },
-    { id: 'cat_bermudas', name: 'Bermudas' },
-    { id: 'cat_moletons', name: 'Moletons' },
-    { id: 'cat_jaquetas', name: 'Jaquetas' },
     { id: 'cat_acessorios', name: 'Acessórios' },
   ];
 
@@ -71,64 +68,63 @@
 
   const PRODUCTS = [
     product(1, {
-      name: 'Camiseta Oversized', categoryId: 'cat_camisetas', price: 79.9, stock: 24, featured: true,
-      description: 'Algodão penteado 100%, modelagem ampla com ombro caído. Toque macio e caimento que não marca.',
-      sizes: LETTERS, colors: [C.preto, C.branco, C.mescla],
+      name: 'Conjunto Colar e Brincos Pedra Rosa Oval', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      description: 'Conjunto delicado com colar e brincos em pedra oval rosa, rodeada por brilho de cristais e acabamento prateado. Uma peça romântica que ilumina o look sem pesar — perfeita para o dia a dia e para ocasiões especiais.',
+      sizes: ['Único'], colors: [{ name: 'Rosa', hex: '#e8a7b8' }],
+      images: ['img/produtos/conjunto-rosa.jpg'],
     }),
     product(2, {
-      name: 'Calça Cargo', categoryId: 'cat_calcas', price: 119.9, stock: 14, featured: true,
-      description: 'Sarja leve com bolsos laterais e barra ajustável. Cintura com elástico interno para mais conforto.',
-      sizes: PANTS, colors: [C.bege, C.militar, C.preto],
+      name: 'Brinco Gota Cristal Cascata', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      description: 'Brinco em formato de gota com cristais transparentes em cascata, que refletem a luz a cada movimento. Leve, elegante e marcante na medida certa — do trabalho à festa.',
+      sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }],
+      images: ['img/produtos/brinco-gota.jpg'],
     }),
     product(3, {
-      name: 'Moletom Canguru', categoryId: 'cat_moletons', price: 149.9, promoPrice: 129.9, stock: 9, featured: true,
-      description: 'Moletom flanelado com capuz forrado e bolso frontal. Punhos e barra em ribana.',
-      sizes: LETTERS, colors: [C.grafite, C.vinho, C.offwhite],
+      name: 'Presilha Banana Creme Bianca', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      description: 'Presilha banana em tom creme com acabamento perolado e detalhe dourado, da Bianca. Prende o cabelo com firmeza e dá aquele toque arrumado ao penteado, do rabo de cavalo ao coque despojado.',
+      sizes: ['Único'], colors: [{ name: 'Creme', hex: '#efe6d0' }],
+      images: ['img/produtos/presilha-banana.jpg'],
     }),
     product(4, {
-      name: 'Bermuda Sarja', categoryId: 'cat_bermudas', price: 99.9, stock: 18,
-      description: 'Sarja com elastano, cintura com botão e zíper. Passa do joelho de leve.',
-      sizes: ['38', '40', '42', '44'], colors: [C.areia, C.marinho, C.preto],
+      name: 'Conjunto Colar e Brincos Ponto de Luz Grafite Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      description: 'Conjunto com colar e brincos em pedra redonda grafite, com brilho profundo e acabamento prateado. Sofisticado e versátil, combina com looks claros e escuros e vai do dia à noite.',
+      sizes: ['Único'], colors: [{ name: 'Grafite', hex: '#3b4046' }],
+      images: ['img/produtos/conjunto-grafite.jpg'],
     }),
     product(5, {
-      name: 'Camiseta Básica Algodão', categoryId: 'cat_camisetas', price: 49.9, promoPrice: 39.9, stock: 40,
-      description: 'A básica de todo dia: gola redonda, malha 30.1 e costura reforçada.',
-      sizes: LETTERS, colors: [C.branco, C.preto, C.royal],
+      name: 'Bracelete Cruzado Pedra Retangular', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      description: 'Bracelete rígido de tiras cruzadas cravejadas de cristais, com pedra retangular ao centro. Disponível em prata e dourado — sozinho já faz o look, e em dupla fica ainda mais chique.',
+      sizes: ['Único'], colors: [{ name: 'Prata', hex: '#c0c0c0' }, { name: 'Dourado', hex: '#c9a227' }],
+      images: ['img/produtos/bracelete-cruzado.jpg'],
     }),
     product(6, {
-      name: 'Calça Jeans Reta', categoryId: 'cat_calcas', price: 159.9, stock: 3,
-      description: 'Jeans com 2% de elastano, corte reto e lavagem estonada. Fecho em botão e zíper.',
-      sizes: ['38', '40', '42', '44', '46'], colors: [C.jeansEscuro, C.jeansClaro],
+      name: 'Anel Solitário Pedra Colorida', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      description: 'Anel solitário com pedra redonda colorida em aro dourado, disponível em roxo, verde, rosa, amarelo, azul-turquesa e âmbar. Escolha sua cor favorita — ou combine várias e monte o seu mix.',
+      sizes: ['Único'],
+      colors: [
+        { name: 'Roxo', hex: '#7b2fbe' }, { name: 'Verde', hex: '#2fae5f' },
+        { name: 'Rosa', hex: '#e85a9b' }, { name: 'Amarelo', hex: '#e8c832' },
+        { name: 'Azul-turquesa', hex: '#1fb6b6' }, { name: 'Âmbar', hex: '#d99a2b' },
+      ],
+      images: ['img/produtos/anel-colorido.jpg'],
     }),
     product(7, {
-      name: 'Jaqueta Corta-vento', categoryId: 'cat_jaquetas', price: 189.9, promoPrice: 159.9, stock: 6, featured: true,
-      description: 'Tecido leve e repelente à água, com capuz embutido na gola e zíper até o queixo.',
-      sizes: ['M', 'G', 'GG'], colors: [C.preto, C.laranja],
+      name: 'Conjunto Colar e Brincos Flor Cristal Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      description: 'Conjunto em formato de flor de quatro pétalas com cristais, em colar e brincos combinando. Disponível em cristal transparente e verde-limão — delicado, iluminado e cheio de charme.',
+      sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }, { name: 'Verde', hex: '#8fd400' }],
+      images: ['img/produtos/conjunto-flor.jpg'],
     }),
     product(8, {
-      name: 'Boné Aba Curva', categoryId: 'cat_acessorios', price: 59.9, stock: 30,
-      description: 'Sarja de algodão com regulagem traseira. Tamanho único.',
-      sizes: ['Único'], colors: [C.preto, C.bege, C.verde],
+      name: 'Pulseira Riviera Cristal', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      description: 'Pulseira riviera com fileira de pedras retangulares em cristal e acabamento prateado. Brilho contínuo que alonga o pulso — clássica, elegante e fácil de combinar com qualquer produção.',
+      sizes: ['Único'], colors: [{ name: 'Prata', hex: '#c0c0c0' }],
+      images: ['img/produtos/pulseira-riviera.jpg'],
     }),
     product(9, {
-      name: 'Camisa Linho Manga Longa', categoryId: 'cat_camisas', price: 139.9, stock: 7, featured: true,
-      description: 'Mistura de linho e algodão, respirável e com textura natural. Botões de madeira.',
-      sizes: LETTERS, colors: [C.branco, C.azulCeu],
-    }),
-    product(10, {
-      name: 'Bermuda Moletom', categoryId: 'cat_bermudas', price: 89.9, stock: 12,
-      description: 'Moletom leve com cordão e dois bolsos laterais. Ótima para casa e para o dia a dia.',
-      sizes: ['P', 'M', 'G'], colors: [C.mescla, C.preto],
-    }),
-    product(11, {
-      name: 'Moletom Zíper', categoryId: 'cat_moletons', price: 169.9, stock: 0,
-      description: 'Moletom com zíper inteiro, capuz e bolsos embutidos. Peça esgotada no momento.',
-      sizes: ['M', 'G', 'GG'], colors: [C.preto, C.grafite],
-    }),
-    product(12, {
-      name: 'Camiseta Estampada Cerrado', categoryId: 'cat_camisetas', price: 69.9, promoPrice: 59.9, stock: 15,
-      description: 'Estampa serigrafada com tinta à base de água. Malha 100% algodão.',
-      sizes: ['P', 'M', 'G'], colors: [C.areia, C.verde],
+      name: 'Conjunto Colar e Brincos Pedra Azul Celeste Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      description: 'Conjunto com colar e brincos em pedra redonda azul-celeste, de brilho intenso e acabamento prateado. Uma peça que chama atenção na medida certa e levanta até o look mais básico.',
+      sizes: ['Único'], colors: [{ name: 'Azul', hex: '#7ec8e3' }],
+      images: ['img/produtos/conjunto-azul.jpg'],
     }),
   ];
 
