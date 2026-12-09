@@ -1,10 +1,11 @@
 /* =========================================================
    seed.js — configurações padrão e catálogo da loja
    Catálogo real da Siella: os 9 acessórios com as fotos
-   enviadas pelo lojista (img/produtos/).
-   ATENÇÃO: preço 0 e estoque 10 são PLACEHOLDERS — o
-   lojista ainda vai informar os valores reais. Ajuste em
-   Painel > Produtos (ou aqui, antes de republicar).
+   enviadas pelo lojista (img/produtos/). Preços e promoções
+   conforme os valores confirmados pelo lojista em 08/12.
+   Pulseira Riviera e Conjunto Azul Celeste estão inativos
+   (active: false) porque ainda não têm preço — ative em
+   Painel > Produtos (ou aqui) quando informar os valores.
    ========================================================= */
 (function (global) {
   'use strict';
@@ -12,23 +13,23 @@
 
   const DEFAULT_SETTINGS = {
     storeName: 'Siella',
-    tagline: 'Roupas e acessórios para o dia a dia',
+    tagline: 'Semijoias | Acessórios',
     description:
-      'Roupas e acessórios escolhidos com carinho, para vestir bem todos os dias. Você escolhe as peças aqui, monta o pedido e a gente combina pagamento e entrega direto pelo WhatsApp.',
+      'A Siella é uma loja de semijoias e acessórios que acredita no poder dos detalhes. Trabalhamos com uma curadoria de peças selecionadas para realçar sua essência, valorizar seu estilo e tornar cada momento ainda mais especial. Estamos em Diamantino - MT, realizamos envios para todo o Brasil e atendemos pelo WhatsApp. Acompanhe nossas lives semanais e descubra novidades!',
     logo: 'img/logo-siella.jpg',
     banner: '',
-    heroTitle: 'Peças boas pro dia inteiro',
+    heroTitle: 'Siella | Semijoias e Acessórios',
     heroText:
-      'Roupas e acessórios escolhidos a dedo, feitos pra durar. Monte seu pedido e finalize pelo WhatsApp.',
-    heroCta: 'Ver a loja',
+      'Descubra semijoias e acessórios escolhidos para valorizar sua beleza e elevar seu estilo. Encontre peças especiais para todos os momentos. Faça seu pedido pelo WhatsApp!',
+    heroCta: 'Conheça nossas peças',
     colors: { primary: '#74020c', highlight: '#c9a227', background: '#f8f3ea', ink: '#221c12' },
     fontPair: 'luxo',
-    titleEffect: 'none',
-    whatsapp: '',
-    instagram: '',
+    titleEffect: 'gradient',
+    whatsapp: '65984190364',
+    instagram: '@sielladesign',
     email: '',
     phone: '',
-    address: '',
+    address: 'Diamantino - MT',
     hours: '',
     lowStockThreshold: 5,
   };
@@ -68,37 +69,37 @@
 
   const PRODUCTS = [
     product(1, {
-      name: 'Conjunto Colar e Brincos Pedra Rosa Oval', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      name: 'Conjunto Colar e Brincos Pedra Rosa Oval', categoryId: 'cat_acessorios', price: 235, stock: 10, featured: true,
       description: 'Conjunto delicado com colar e brincos em pedra oval rosa, rodeada por brilho de cristais e acabamento prateado. Uma peça romântica que ilumina o look sem pesar — perfeita para o dia a dia e para ocasiões especiais.',
       sizes: ['Único'], colors: [{ name: 'Rosa', hex: '#e8a7b8' }],
       images: ['img/produtos/conjunto-rosa.jpg'],
     }),
     product(2, {
-      name: 'Brinco Gota Cristal Cascata', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      name: 'Brinco Gota Cristal Cascata', categoryId: 'cat_acessorios', price: 150, promoPrice: 80, stock: 10,
       description: 'Brinco em formato de gota com cristais transparentes em cascata, que refletem a luz a cada movimento. Leve, elegante e marcante na medida certa — do trabalho à festa.',
       sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }],
       images: ['img/produtos/brinco-gota.jpg'],
     }),
     product(3, {
-      name: 'Presilha Banana Creme Bianca', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      name: 'Presilha Banana Creme Bianca', categoryId: 'cat_acessorios', price: 125, promoPrice: 84.99, stock: 10,
       description: 'Presilha banana em tom creme com acabamento perolado e detalhe dourado, da Bianca. Prende o cabelo com firmeza e dá aquele toque arrumado ao penteado, do rabo de cavalo ao coque despojado.',
       sizes: ['Único'], colors: [{ name: 'Creme', hex: '#efe6d0' }],
       images: ['img/produtos/presilha-banana.jpg'],
     }),
     product(4, {
-      name: 'Conjunto Colar e Brincos Ponto de Luz Grafite Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      name: 'Conjunto Colar e Brincos Ponto de Luz Grafite Siella', categoryId: 'cat_acessorios', price: 180, stock: 10, featured: true,
       description: 'Conjunto com colar e brincos em pedra redonda grafite, com brilho profundo e acabamento prateado. Sofisticado e versátil, combina com looks claros e escuros e vai do dia à noite.',
       sizes: ['Único'], colors: [{ name: 'Grafite', hex: '#3b4046' }],
       images: ['img/produtos/conjunto-grafite.jpg'],
     }),
     product(5, {
-      name: 'Bracelete Cruzado Pedra Retangular', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      name: 'Bracelete Cruzado Pedra Retangular', categoryId: 'cat_acessorios', price: 185, stock: 10,
       description: 'Bracelete rígido de tiras cruzadas cravejadas de cristais, com pedra retangular ao centro. Disponível em prata e dourado — sozinho já faz o look, e em dupla fica ainda mais chique.',
       sizes: ['Único'], colors: [{ name: 'Prata', hex: '#c0c0c0' }, { name: 'Dourado', hex: '#c9a227' }],
       images: ['img/produtos/bracelete-cruzado.jpg'],
     }),
     product(6, {
-      name: 'Anel Solitário Pedra Colorida', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      name: 'Anel Solitário Pedra Colorida', categoryId: 'cat_acessorios', price: 250, promoPrice: 180, stock: 10,
       description: 'Anel solitário com pedra redonda colorida em aro dourado, disponível em roxo, verde, rosa, amarelo, azul-turquesa e âmbar. Escolha sua cor favorita — ou combine várias e monte o seu mix.',
       sizes: ['Único'],
       colors: [
@@ -109,19 +110,19 @@
       images: ['img/produtos/anel-colorido.jpg'],
     }),
     product(7, {
-      name: 'Conjunto Colar e Brincos Flor Cristal Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      name: 'Conjunto Colar e Brincos Flor Cristal Siella', categoryId: 'cat_acessorios', price: 180, stock: 10, featured: true,
       description: 'Conjunto em formato de flor de quatro pétalas com cristais, em colar e brincos combinando. Disponível em cristal transparente e verde-limão — delicado, iluminado e cheio de charme.',
       sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }, { name: 'Verde', hex: '#8fd400' }],
       images: ['img/produtos/conjunto-flor.jpg'],
     }),
     product(8, {
-      name: 'Pulseira Riviera Cristal', categoryId: 'cat_acessorios', price: 0, stock: 10,
+      name: 'Pulseira Riviera Cristal', categoryId: 'cat_acessorios', price: 0, stock: 10, active: false, // sem preço ainda — ativar quando informar o valor
       description: 'Pulseira riviera com fileira de pedras retangulares em cristal e acabamento prateado. Brilho contínuo que alonga o pulso — clássica, elegante e fácil de combinar com qualquer produção.',
       sizes: ['Único'], colors: [{ name: 'Prata', hex: '#c0c0c0' }],
       images: ['img/produtos/pulseira-riviera.jpg'],
     }),
     product(9, {
-      name: 'Conjunto Colar e Brincos Pedra Azul Celeste Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true,
+      name: 'Conjunto Colar e Brincos Pedra Azul Celeste Siella', categoryId: 'cat_acessorios', price: 0, stock: 10, featured: true, active: false, // sem preço ainda — ativar quando informar o valor
       description: 'Conjunto com colar e brincos em pedra redonda azul-celeste, de brilho intenso e acabamento prateado. Uma peça que chama atenção na medida certa e levanta até o look mais básico.',
       sizes: ['Único'], colors: [{ name: 'Azul', hex: '#7ec8e3' }],
       images: ['img/produtos/conjunto-azul.jpg'],
