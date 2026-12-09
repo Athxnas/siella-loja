@@ -1,9 +1,15 @@
 /* =========================================================
    seed.js — configurações padrão e catálogo da loja
-   Sincronizado com o backup do painel do lojista
-   (backup-loja-2026-12-08.json): 7 acessórios ativos com
-   preços e estoques reais, cores e textos do painel, e o
-   banner como arquivo do site (img/banner.jpg).
+   Sincronizado com o backup novo do painel do lojista
+   (backup-loja-2026-12-08__1.json, exportado 2026-12-09):
+   7 acessórios ativos com nome, descrição, cores, preços,
+   promoções, estoques e tamanhos EXATOS do painel (o painel
+   é a verdade — as cores/descrições do documento docx eram
+   diferentes e foram corrigidas aqui). Fotos em
+   img/produtos/*.jpg. O pedido nº 1 do backup (cliente
+   Leticia Queiroz) NÃO está aqui: pedidos e dados de
+   cliente nunca vão para o repositório — o mecanismo de
+   versão preserva os pedidos de cada navegador.
    As 9 roupas de exemplo do backup (inativas, sem foto)
    NÃO estão aqui — ficaram só no backup dele. Instagram
    mantido como @sielladesign (o backup estava vazio, mas
@@ -78,55 +84,62 @@
   const PRODUCTS = [
     product(1, {
       name: 'Conjunto Colar e Brincos Pedra Rosa Oval', categoryId: 'cat_acessorios', price: 235, stock: 50,
-      description: 'Conjunto delicado com colar e brincos em pedra oval rosa, rodeada por brilho de cristais e acabamento prateado. Uma peça romântica que ilumina o look sem pesar — perfeita para o dia a dia e para ocasiões especiais.',
-      sizes: ['Único'], colors: [{ name: 'Rosa', hex: '#e8a7b8' }],
+      description: 'pedra rosa com cristais, acabamento prateado',
+      sizes: ['Único'], colors: [{ name: 'Rosa', hex: '#e08aa8' }, { name: 'Verde', hex: '#3f6b4a' }, { name: 'Azul marinho', hex: '#1f2f4d' }, { name: 'Branco', hex: '#f3f3ef' }],
       images: ['img/produtos/conjunto-rosa.jpg'],
     }),
     product(2, {
       name: 'Brinco Gota Cristal Cascata', categoryId: 'cat_acessorios', price: 150, promoPrice: 80, stock: 32,
-      description: 'Brinco em formato de gota com cristais transparentes em cascata, que refletem a luz a cada movimento. Leve, elegante e marcante na medida certa — do trabalho à festa.',
-      sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }],
+      description: 'gotas transparentes em cascata',
+      sizes: ['Único'], colors: [{ name: 'Cinza', hex: '#a3a8ae' }, { name: 'Vermelho', hex: '#c62828' }, { name: 'Rosa', hex: '#e08aa8' }],
       images: ['img/produtos/brinco-gota.jpg'],
     }),
     product(3, {
-      name: 'Presilha Banana Creme Bianca', categoryId: 'cat_acessorios', price: 125, promoPrice: 84.99, stock: 5,
-      description: 'Presilha banana em tom creme com acabamento perolado e detalhe dourado, da Bianca. Prende o cabelo com firmeza e dá aquele toque arrumado ao penteado, do rabo de cavalo ao coque despojado.',
-      sizes: ['Único'], colors: [{ name: 'Creme', hex: '#efe6d0' }],
+      name: 'Presilha Banana Creme Bianca', categoryId: 'cat_acessorios', price: 125, promoPrice: 84.99, stock: 4,
+      description: 'tom creme perolado com detalhe dourado',
+      sizes: ['Único'], colors: [{ name: 'Bege', hex: '#cdb99a' }, { name: 'Azul marinho', hex: '#1f2f4d' }, { name: 'Rosa', hex: '#e08aa8' }],
       images: ['img/produtos/presilha-banana.jpg'],
     }),
     product(4, {
       name: 'Conjunto Colar e Brincos Ponto de Luz Grafite Siella', categoryId: 'cat_acessorios', price: 180, stock: 32,
-      description: 'Conjunto com colar e brincos em pedra redonda grafite, com brilho profundo e acabamento prateado. Sofisticado e versátil, combina com looks claros e escuros e vai do dia à noite.',
-      sizes: ['Único'], colors: [{ name: 'Grafite', hex: '#3b4046' }],
+      description: 'pedra grafite, prateado',
+      sizes: ['Único'], colors: [{ name: 'Cinza', hex: '#a3a8ae' }, { name: 'Bege', hex: '#cdb99a' }],
       images: ['img/produtos/conjunto-grafite.jpg'],
     }),
     product(5, {
       name: 'Bracelete Cruzado Pedra Retangular', categoryId: 'cat_acessorios', price: 185, stock: 30,
-      description: 'Bracelete rígido de tiras cruzadas cravejadas de cristais, com pedra retangular ao centro. Disponível em prata e dourado — sozinho já faz o look, e em dupla fica ainda mais chique.',
-      sizes: ['Único'], colors: [{ name: 'Prata', hex: '#c0c0c0' }, { name: 'Dourado', hex: '#c9a227' }],
+      description: 'prata e dourado, pedra retangular ao centro',
+      sizes: ['Único'], colors: [{ name: 'Preto', hex: '#1b1d20' }, { name: 'Branco', hex: '#f3f3ef' }, { name: 'Cinza', hex: '#a3a8ae' }, { name: 'Bege', hex: '#cdb99a' }, { name: 'Vermelho', hex: '#c62828' }],
       // A foto no painel do lojista para este produto é a da pulseira riviera — o seed usa a mesma, para ficar igual ao painel dele.
       images: ['img/produtos/pulseira-riviera.jpg'],
     }),
     product(6, {
       name: 'Anel Solitário Pedra Colorida', categoryId: 'cat_acessorios', price: 250, promoPrice: 180, stock: 52,
-      description: 'Anel solitário com pedra redonda colorida em aro dourado, disponível em roxo, verde, rosa, amarelo, azul-turquesa e âmbar. Escolha sua cor favorita — ou combine várias e monte o seu mix.',
+      description: 'roxo, verde, rosa, amarelo, azul-turquesa e âmbar',
       sizes: ['Único'],
       colors: [
-        { name: 'Roxo', hex: '#7b2fbe' }, { name: 'Verde', hex: '#2fae5f' },
-        { name: 'Rosa', hex: '#e85a9b' }, { name: 'Amarelo', hex: '#e8c832' },
-        { name: 'Azul-turquesa', hex: '#1fb6b6' }, { name: 'Âmbar', hex: '#d99a2b' },
+        { name: 'Branco', hex: '#f3f3ef' }, { name: 'Cinza', hex: '#a3a8ae' },
+        { name: 'Bege', hex: '#cdb99a' }, { name: 'Azul', hex: '#2c4bd6' },
+        { name: 'Vermelho', hex: '#c62828' }, { name: 'Rosa', hex: '#e08aa8' },
       ],
       images: ['img/produtos/anel-colorido.jpg'],
     }),
     product(7, {
       name: 'Conjunto Colar e Brincos Flor Cristal Siella', categoryId: 'cat_acessorios', price: 180, stock: 31,
-      description: 'Conjunto em formato de flor de quatro pétalas com cristais, em colar e brincos combinando. Disponível em cristal transparente e verde-limão — delicado, iluminado e cheio de charme.',
-      sizes: ['Único'], colors: [{ name: 'Cristal', hex: '#e8e8e8' }, { name: 'Verde', hex: '#8fd400' }],
+      description: 'flor de 4 pétalas, cristal ou verde-limão',
+      sizes: ['Único'], colors: [{ name: 'Cinza', hex: '#a3a8ae' }, { name: 'Verde', hex: '#3f6b4a' }],
       images: ['img/produtos/conjunto-flor.jpg'],
     }),
   ];
 
   Loja.Seed = {
+    /* Versão do catálogo/configurações. AUMENTE a cada
+       publicação que mudar produtos ou configurações (e
+       use o mesmo valor nos ?v= de index.html e admin.html):
+       na próxima abertura, cada navegador aplica o seed
+       novo sozinho (pedidos e senha do painel são mantidos).
+       Veja o README, seção "Como o site se atualiza". */
+    VERSION: '2026-12-08-05',
     DEFAULT_SETTINGS,
     build() {
       return {

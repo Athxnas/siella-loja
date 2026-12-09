@@ -4,13 +4,14 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Novidades desta versão
 
+- **O site agora se atualiza sozinho:** quem já visitou a loja passa a ver a versão nova automaticamente na próxima visita — sem limpar cache nem apagar dados. Cada publicação tem um número de versão (`Loja.Seed.VERSION` em `js/core/seed.js`): quando ele muda, o navegador aplica o catálogo e as configurações novos por conta própria, mantendo os pedidos e a senha do painel. Os arquivos de código também carregam `?v=` para o navegador baixar a versão nova em vez da guardada. Veja a seção "Como o site se atualiza sozinho" abaixo.
 - **Formas de pagamento na finalização:** o cliente escolhe **Pix**, **Cartão (a loja envia o link de pagamento no WhatsApp)** ou **Dinheiro** antes de enviar o pedido. Em dinheiro, pode informar **troco para quanto** (com validação: o valor precisa ser pelo menos o total do pedido) ou marcar **“Não preciso de troco”**. A forma de pagamento e o troco vão na mensagem do WhatsApp, aparecem na lista de pedidos do painel e ficam salvos no pedido. A preferência do cliente é lembrada na próxima compra.
-- **Catálogo sincronizado com o painel do lojista:** 7 acessórios ativos, com preços e estoques reais do backup do painel: conjunto pedra rosa R$ 235,00 (50 un.); brinco gota R$ 80,00 (era R$ 150,00, 32 un.); presilha banana R$ 84,99 (era R$ 125,00, 5 un.); conjunto grafite R$ 180,00 (32 un.); bracelete R$ 185,00 (30 un.); anel R$ 180,00 (era R$ 250,00, 52 un.); conjunto flor R$ 180,00 (31 un.). Nenhum produto está marcado como destaque — a home mostra os 4 mais recentes (rosa, brinco, presilha e grafite). Pulseira riviera e conjunto azul celeste não estão no catálogo (ele nunca cadastrou) e as 9 roupas de exemplo do backup ficaram só no backup dele. Só existe a categoria **Acessórios**. WhatsApp da loja: 65984190364; Instagram: @sielladesign; Diamantino - MT. **Quem já usava a versão anterior e tem dados salvos no navegador continua vendo o catálogo antigo** (os dados ficam no `localStorage`): para ver o catálogo novo, use **Dados e segurança > Apagar catálogo e pedidos** e recarregue, ou abra o site em um navegador limpo.
+- **Catálogo sincronizado com o painel do lojista:** 7 acessórios ativos, com nome, descrição, cores, preços e estoques exatos do backup novo do painel (exportado 2026-12-09): conjunto pedra rosa R$ 235,00 (50 un.); brinco gota R$ 80,00 (era R$ 150,00, 32 un.); presilha banana R$ 84,99 (era R$ 125,00, 4 un.); conjunto grafite R$ 180,00 (32 un.); bracelete R$ 185,00 (30 un.); anel R$ 180,00 (era R$ 250,00, 52 un.); conjunto flor R$ 180,00 (31 un.). O pedido nº 1 do backup (Leticia Queiroz, concluído) NÃO foi para o repositório — pedidos e dados de cliente ficam só no navegador do lojista, e o mecanismo de versão preserva os pedidos. Nenhum produto está marcado como destaque — a home mostra os 4 mais recentes (rosa, brinco, presilha e grafite). Pulseira riviera e conjunto azul celeste não estão no catálogo (ele nunca cadastrou) e as 9 roupas de exemplo do backup ficaram só no backup dele. Só existe a categoria **Acessórios**. WhatsApp da loja: 65984190364; Instagram: @sielladesign; Diamantino - MT.
 - **Banner como arquivo do site:** a foto do banner agora é `img/banner.jpg` (1170×1400, 168 KB) e aparece para todo mundo, no computador e no celular. Antes ela só existia no navegador do lojista, por isso no celular aparecia a ilustração gerada. O upload de banner no painel continua funcionando e salvando só neste navegador; para trocar o banner para todos, troque o arquivo `img/banner.jpg` e publique.
-- **Identidade Siella:** a loja agora nasce com o nome Siella, o logotipo dourado sobre vermelho (em `img/logo-siella.jpg`, também no cabeçalho, no rodapé e no painel) e o ícone da aba do navegador com o mesmo logo (favicon em vários tamanhos + `favicon.ico`). Paleta padrão quente: fundo creme `#f8f3ea`, texto quase-preto `#221c12`, vermelho Siella `#74020c` e dourado `#c9a227`, com a fonte Luxo (DM Serif Display + DM Sans). Há também um preset novo chamado **Siella** em Personalizar loja > Cores.
+- **Identidade Siella:** a loja agora nasce com o nome Siella, o logotipo dourado sobre vermelho (em `img/logo-siella.jpg`, também no cabeçalho, no rodapé e no painel) e o ícone da aba do navegador com o mesmo logo (favicon em vários tamanhos + `favicon.ico`). Paleta padrão quente: fundo creme `#f1ecec`, texto quase-preto `#1d1215`, vermelho Siella `#7a1f3d` e dourado `#dcb31e`, com a fonte Luxo (DM Serif Display + DM Sans). Há também um preset chamado **Siella** em Personalizar loja > Cores.
 - **Navegação estilo joalheria:** faixa de anúncio no topo com a frase da loja, cabeçalho que ganha sombra ao rolar, menu com sublinhado que cresce da esquerda para a direita, e submenu de categorias ao passar o mouse sobre Loja (no celular, as categorias aparecem dentro do menu aberto). A troca de tela tem um fade leve.
 - **Visual mais natural:** mais respiro entre as seções, micro-rótulos em caixa alta (“Nossas peças”, “Ofertas”), cards mais limpos com a imagem protagonista, preço com menos peso visual, botões mais retangulares e em caixa alta na vitrine, e rodapé com o logotipo. Nada de gradientes chamativos ou enfeites genéricos.
-- **Atenção — quem já usava a versão anterior:** as cores, o nome, o logo e a fonte ficam salvos no navegador de quem administra, então uma instalação que já tem configurações salvas **não muda sozinha** para o visual Siella. Para aplicar o novo visual, abra **Personalizar loja**, clique no preset **Siella**, escolha a fonte **Luxo**, confira o nome (Siella) e o logotipo (envie o arquivo `img/logo-siella.jpg` no campo Logotipo, se estiver vazio) e salve. Em uma instalação nova, tudo isso já vem pronto.
+- **Atenção — quem já usava a versão anterior:** a partir desta versão, uma instalação com dados salvos **muda sozinha** para o catálogo e as configurações novos quando sai uma publicação (veja "Como o site se atualiza sozinho").
 - **Tipografia personalizável:** em **Personalizar loja > Tipografia** há 6 pares de fontes elegantes (Moderna, Clássica, Editorial, Minimalista, Luxo e Suave), com prévia real do nome da loja. A escolha vale para a loja e para o painel; sem internet, a fonte local Archivo é usada como alternativa.
 - **Efeito do título:** em **Personalizar loja > Efeito do título** dá para deixar o título de apresentação com degradê, itálico de destaque na última palavra, brilho suave animado ou sublinhado elegante. O título também entra na página palavra por palavra, com uma animação suave. Correção: o degradê e o brilho agora são aplicados em cada palavra do título (antes ficavam no título inteiro e as letras sumiam em alguns navegadores, principalmente no celular); o itálico usa uma letra serifada de verdade (Playfair Display, com Georgia como alternativa sem internet).
 - **Cores novas:** 5 combinações prontas a mais — Champagne, Noir, Blush, Esmeralda e Terracota — somando 10 presets.
@@ -21,12 +22,31 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 **Todos os dados (produtos, pedidos, configurações, fotos) ficam no `localStorage` do navegador de quem administra.** Isso tem uma consequência importante:
 
-- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 7 acessórios da Siella).
+- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 7 acessórios da Siella). Para o catálogo do site mudar para todo mundo, é preciso sincronizar o backup no código e publicar (veja "Como o site se atualiza sozinho" abaixo).
 - O mesmo vale para o **banner, o logotipo e as outras configurações**: trocar o banner no painel muda só neste navegador. Para o banner aparecer para todo mundo, ele precisa ser um arquivo do site (por exemplo, `img/banner.jpg`) publicado junto com o código — envie a imagem para colocarmos no repositório.
 - Esta versão é ideal para **testar, aprender, apresentar e montar o catálogo**. Para vender de verdade a clientes reais, é preciso conectar um banco de dados (próxima seção).
 - Se você limpar os dados do navegador, tudo some. Use **Dados e segurança > Exportar backup** com frequência.
 
 A senha do painel também fica no navegador e **não é segurança real**. Ela só evita abrir o painel por engano.
+
+## Como o site se atualiza sozinho
+
+**O problema que existia:** quem já tinha visitado a loja continuava vendo a versão velha, porque o navegador guardava os dados (produtos e configurações) e os arquivos de código em cache. Publicar uma versão nova não mudava nada para essas pessoas.
+
+**Como funciona agora:**
+
+1. **Versão do seed:** `js/core/seed.js` tem `Loja.Seed.VERSION` (ex.: `'2026-12-08-05'`). Na abertura, o site compara essa versão com a guardada no navegador (`seedVersion`). Se for diferente, ele aplica o catálogo e as configurações novos **sozinho** (`Repo.data.applySeedUpdate()`), mantendo os **pedidos** (sem apagar e sem renumerar) e a **senha do painel**. Na primeira visita, o site nasce com o seed normalmente.
+2. **Versão nos arquivos (`?v=`):** `index.html` e `admin.html` carregam os CSS e JS com `?v=2026-12-08-05`. Quando a versão muda, o endereço do arquivo muda junto e o navegador baixa o código novo em vez de usar o guardado.
+3. **Restaurar backup não é desfeito:** ao restaurar um backup (ou voltar aos exemplos), a versão guardada passa a ser a atual — senão, a próxima abertura substituiria o backup restaurado pelo seed do site.
+4. **O carrinho continua seguro:** se um produto sumir do catálogo novo, ele é removido do carrinho com aviso (`Cart.sync`), sem quebrar a loja.
+
+**Para publicar uma versão nova que mude o catálogo ou as configurações:**
+
+1. Aumente `Loja.Seed.VERSION` em `js/core/seed.js` (ex.: `'2026-12-08-06'`).
+2. Use **o mesmo valor** nos `?v=` de `index.html` e de `admin.html` (todos os CSS e JS).
+3. Publique. Em até ~10 minutos (tempo que o GitHub Pages pode guardar a página inicial em cache), todo mundo passa a ver a versão nova sozinho — visitante novo e quem já tinha visitado.
+
+**Fluxo de trabalho do lojista (importante):** o que você muda no painel **não** vai para o site sozinho. Para o site mostrar o que você cadastrou ou alterou no painel: **1)** exporte o backup em **Dados e segurança > Exportar backup**; **2)** envie o backup para sincronizar no código (catálogo/configurações) e publicar. **Se sair uma atualização sem o seu backup, o site passa a mostrar o que está no git e a sua mudança no painel se perde** — por isso, exporte o backup sempre que mudar algo no painel, antes de pedir uma atualização.
 
 ## Como abrir
 
@@ -63,7 +83,7 @@ css/    base.css (tokens e componentes) · store.css · admin.css
 js/core/
   storage.js      adaptador de armazenamento (localStorage)
   repository.js   acesso aos dados + regras (estoque, status, indicadores)
-  seed.js         configurações padrão e catálogo da loja (9 acessórios Siella)
+  seed.js         configurações padrão e catálogo da loja (7 acessórios Siella) + VERSION do seed
   images.js       silhuetas provisórias e redução de fotos enviadas
   theme.js        aplica as cores salvas
   utils.js        formatação, ícones, modais, avisos

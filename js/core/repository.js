@@ -95,10 +95,14 @@
     adapter: Loja.LocalAdapter,
     use(adapter) { Repo.adapter = adapter; },
 
-    /** Na primeira abertura grava as configurações e os dados de exemplo. */
+    /** Na primeira abertura grava as configurações e os dados de exemplo.
+        Depois, quando o seed publicado tiver uma versão nova, aplica o
+        catálogo e as configurações do seed (pedidos e senha do painel
+        são mantidos — veja Repo.data.applySeedUpdate). */
     async init() {
       const a = Repo.adapter;
       if (!(await a.getMeta('initialized'))) await Repo.data.resetToSample();
+      if ((await a.getMeta('seedVersion')) !== Loja.Seed.VERSION) await Repo.data.applySeedUpdate();
     },
 
     settings: {
@@ -192,12 +196,33 @@
           orders: (data.orders || []).map(normalizeOrder),
         });
         await Repo.adapter.setMeta('initialized', true);
+        /* Marca o backup restaurado como "versão atual" para a
+           próxima abertura não substituí-lo pelo seed do site. */
+        await Repo.adapter.setMeta('seedVersion', Loja.Seed.VERSION);
       },
       async resetToSample() {
         const s = Loja.Seed.build();
         await Repo.adapter.importAll(s);
         await Repo.adapter.setMeta('initialized', true);
         await Repo.adapter.setMeta('orderSeq', 0);
+        await Repo.adapter.setMeta('seedVersion', Loja.Seed.VERSION);
+      },
+      /**
+       * Aplica o catálogo e as configurações do seed publicado,
+       sem tocar nos pedidos (nem apagar, nem renumerar) e sem
+       tocar na senha do painel (que fica em outra chave).
+       Roda sozinho quando a versão do seed muda.
+       */
+      async applySeedUpdate() {
+        const s = Loja.Seed.build();
+        const orders = await Repo.adapter.getAll('orders');
+        await Repo.adapter.importAll({
+          settings: s.settings,
+          categories: s.categories,
+          products: s.products.map(normalizeProduct),
+          orders: orders.map(normalizeOrder),
+        });
+        await Repo.adapter.setMeta('seedVersion', Loja.Seed.VERSION);
       },
       /** Remove produtos, categorias e pedidos, mantendo as configurações da loja. */
       async clearCatalogAndOrders() {
