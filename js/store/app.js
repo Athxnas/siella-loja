@@ -532,7 +532,7 @@
             </div>`}
 
             <button type="button" class="btn btn--primary btn--lg btn--block" data-action="add" ${soldOut ? 'disabled' : ''}>${Icons.cart}${soldOut ? 'Esgotado' : 'Adicionar ao carrinho'}</button>
-            <p class="pdp__note">O pagamento e a entrega são combinados com a loja pelo WhatsApp, depois que você enviar o pedido.</p>
+            <p class="pdp__note">A entrega é combinada com a loja pelo WhatsApp, depois que você enviar o pedido. A forma de pagamento você escolhe na finalização.</p>
           </div>
         </div>
       </section>
@@ -631,7 +631,7 @@
         <div><dt>Subtotal</dt><dd>${fmtBRL(total)}</dd></div>
         <div class="totals__total"><dt>Total</dt><dd>${fmtBRL(total)}</dd></div>
       </dl>
-      <p class="muted small">Entrega e forma de pagamento você combina no WhatsApp.</p>
+      <p class="muted small">A entrega você combina no WhatsApp.</p>
       <button type="button" class="btn btn--primary btn--lg btn--block" data-action="checkout">Finalizar pedido</button>
       <button type="button" class="btn btn--ghost btn--block" data-close>Continuar comprando</button>`;
   }
@@ -674,12 +674,27 @@
   const CUSTOMER_KEY = 'loja:customer';
   const loadCustomer = () => { try { return JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {}; } catch (e) { return {}; } };
 
-  function checkoutSummaryHTML(lines, total) {
+  /** payment: { method: 'pix'|'card'|'cash', changeFor: number|null, noChange: boolean } */
+  function paymentSummaryHTML(payment, total) {
+    if (!payment || !payment.method) return '';
+    const lines = [`<div class="sum-pay"><span>Pagamento</span><b>${esc(WhatsApp.paymentLabel(payment.method))}</b></div>`];
+    if (payment.method === 'cash') {
+      if (payment.noChange) lines.push('<div class="sum-pay"><span>Troco</span><b>Não precisa</b></div>');
+      else if (Number.isFinite(payment.changeFor) && payment.changeFor > 0) {
+        lines.push(`<div class="sum-pay"><span>Troco para</span><b>${fmtBRL(payment.changeFor)}</b></div>`);
+        lines.push(`<div class="sum-pay"><span>Troco</span><b>${fmtBRL(Math.max(0, payment.changeFor - total))}</b></div>`);
+      }
+    }
+    return lines.join('');
+  }
+
+  function checkoutSummaryHTML(lines, total, payment) {
     return `
       <ul class="sum-lines">${lines.map((l) => `
         <li><span>${l.qty}× ${esc(l.product.name)}<small>${esc([l.size, l.color].filter(Boolean).join(' · '))}</small></span><b>${fmtBRL(l.subtotal)}</b></li>`).join('')}
       </ul>
-      <div class="totals__total row"><span>Total</span><b class="grow text-right">${fmtBRL(total)}</b></div>`;
+      <div class="totals__total row"><span>Total</span><b class="grow text-right">${fmtBRL(total)}</b></div>
+      <div id="sum-payment">${paymentSummaryHTML(payment, total)}</div>`;
   }
 
   function openCheckout() {
@@ -719,10 +734,26 @@
               <input id="c-address" name="address" type="text" autocomplete="street-address" placeholder="Rua, número, bairro — ou “retiro na loja”" value="${esc(saved.address || '')}"></div>
             <div class="field"><label for="c-notes">Observações <span class="muted">(opcional)</span></label>
               <textarea id="c-notes" name="notes" rows="3" placeholder="Algo que a loja precisa saber?"></textarea></div>
+            <fieldset class="field pay" data-f="payment">
+              <legend class="pay__label">Forma de pagamento <span class="req">*</span></legend>
+              <div class="pay-grid" role="radiogroup" aria-label="Forma de pagamento">
+                <label class="pay-opt"><input type="radio" name="payment" value="pix" ${saved.payment !== 'card' && saved.payment !== 'cash' ? 'checked' : ''}>
+                  <span class="pay-opt__name">Pix</span><span class="pay-opt__desc">Você paga pelo Pix e envia o comprovante no WhatsApp</span></label>
+                <label class="pay-opt"><input type="radio" name="payment" value="card" ${saved.payment === 'card' ? 'checked' : ''}>
+                  <span class="pay-opt__name">Cartão</span><span class="pay-opt__desc">A loja envia o link de pagamento no WhatsApp</span></label>
+                <label class="pay-opt"><input type="radio" name="payment" value="cash" ${saved.payment === 'cash' ? 'checked' : ''}>
+                  <span class="pay-opt__name">Dinheiro</span><span class="pay-opt__desc">Pagamento na entrega ou retirada</span></label>
+              </div>
+              <div class="change-box" id="change-box" ${saved.payment === 'cash' ? '' : 'hidden'}>
+                <div class="field" data-f="changeFor"><label for="c-change">Troco para quanto? <span class="muted">(opcional)</span></label>
+                  <input id="c-change" name="changeFor" type="text" inputmode="decimal" placeholder="Ex.: 100,00" value="${esc(U.moneyInputValue(saved.changeFor))}" ${saved.noChange ? 'disabled' : ''}><p class="error-msg" hidden></p></div>
+                <label class="check"><input type="checkbox" name="noChange" id="c-nochange" ${saved.noChange ? 'checked' : ''}><span>Não preciso de troco</span></label>
+              </div>
+            </fieldset>
           </form>
           <aside class="checkout__sum" aria-label="Resumo do pedido">
             <h3>Resumo</h3>
-            ${checkoutSummaryHTML(lines, total)}
+            ${checkoutSummaryHTML(lines, total, { method: saved.payment === 'card' || saved.payment === 'cash' ? saved.payment : 'pix', changeFor: Number.isFinite(Number(saved.changeFor)) ? Number(saved.changeFor) : null, noChange: !!saved.noChange })}
             <p class="muted small">O pedido só é confirmado depois que a loja responder no WhatsApp.</p>
           </aside>
         </div>`,
@@ -738,7 +769,26 @@
       f.classList.toggle('has-error', !!msg);
       const e = qs('.error-msg', f); e.hidden = !msg; e.textContent = msg || '';
     };
-    form.addEventListener('input', (ev) => { if (ev.target.name) setError(ev.target.name, ''); });
+    const readPayment = () => {
+      const method = (qs('[name="payment"]:checked', form) || { value: 'pix' }).value;
+      const noChange = qs('#c-nochange', form).checked;
+      const v = U.parseMoney(qs('#c-change', form).value);
+      return { method, noChange, changeFor: method === 'cash' && !noChange && Number.isFinite(v) && v > 0 ? v : null };
+    };
+    const syncPaymentUI = () => {
+      const p = readPayment();
+      qs('#change-box', form).hidden = p.method !== 'cash';
+      qs('#c-change', form).disabled = p.noChange;
+      const sum = qs('#sum-payment', m.el);
+      if (sum) sum.innerHTML = paymentSummaryHTML(p, total);
+    };
+    form.addEventListener('change', (ev) => {
+      if (ev.target.name === 'payment' || ev.target.name === 'noChange') {
+        if (ev.target.name === 'noChange' && ev.target.checked) setError('changeFor', '');
+        syncPaymentUI();
+      }
+    });
+    form.addEventListener('input', (ev) => { if (ev.target.name) setError(ev.target.name, ''); if (ev.target.name === 'changeFor') syncPaymentUI(); });
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const data = Object.fromEntries(new FormData(form).entries());
@@ -760,9 +810,18 @@
         return;
       }
       const totalNow = Cart.total(state.products);
-      const message = WhatsApp.buildMessage({ storeName: s.storeName, lines: fresh, customer: data, total: totalNow });
+      const payment = readPayment();
+      if (payment.method === 'cash' && !payment.noChange) {
+        const raw = U.parseMoney(form.changeFor.value);
+        if (Number.isFinite(raw) && raw > 0 && raw < totalNow) {
+          setError('changeFor', `O troco precisa ser de pelo menos ${fmtBRL(totalNow)}, o total do pedido.`);
+          qs('#c-change', form).focus();
+          return;
+        }
+      }
+      const message = WhatsApp.buildMessage({ storeName: s.storeName, lines: fresh, customer: data, total: totalNow, payment });
       const url = WhatsApp.buildUrl(s.whatsapp, message);
-      try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: data.name, phone: data.phone, city: data.city, address: data.address })); } catch (e) { /* ok */ }
+      try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: data.name, phone: data.phone, city: data.city, address: data.address, payment: payment.method, changeFor: payment.changeFor, noChange: payment.noChange })); } catch (e) { /* ok */ }
 
       openWhatsApp(url);
       m.close('sent');

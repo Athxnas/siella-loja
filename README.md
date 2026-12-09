@@ -4,7 +4,9 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Novidades desta versão
 
-- **Catálogo real da Siella:** o catálogo de exemplo (roupas genéricas) foi substituído pelos acessórios da loja, com as fotos enviadas pelo lojista em `img/produtos/` e os títulos e descrições prontos. 7 produtos ativos com preços reais: conjunto pedra rosa R$ 235,00; brinco gota R$ 80,00 (era R$ 150,00); presilha banana R$ 84,99 (era R$ 125,00); conjunto grafite R$ 180,00; bracelete R$ 185,00; anel R$ 180,00 (era R$ 250,00); conjunto flor R$ 180,00. Pulseira riviera e conjunto azul celeste estão inativos no catálogo até terem preço. Só existe a categoria **Acessórios**. WhatsApp da loja: 65984190364; Instagram: @sielladesign; Diamantino - MT. **Quem já usava a versão anterior e tem dados salvos no navegador continua vendo o catálogo antigo** (os dados ficam no `localStorage`): para ver o catálogo novo, use **Dados e segurança > Apagar catálogo e pedidos** e recarregue, ou abra o site em um navegador limpo.
+- **Formas de pagamento na finalização:** o cliente escolhe **Pix**, **Cartão (a loja envia o link de pagamento no WhatsApp)** ou **Dinheiro** antes de enviar o pedido. Em dinheiro, pode informar **troco para quanto** (com validação: o valor precisa ser pelo menos o total do pedido) ou marcar **“Não preciso de troco”**. A forma de pagamento e o troco vão na mensagem do WhatsApp, aparecem na lista de pedidos do painel e ficam salvos no pedido. A preferência do cliente é lembrada na próxima compra.
+- **Catálogo sincronizado com o painel do lojista:** 7 acessórios ativos, com preços e estoques reais do backup do painel: conjunto pedra rosa R$ 235,00 (50 un.); brinco gota R$ 80,00 (era R$ 150,00, 32 un.); presilha banana R$ 84,99 (era R$ 125,00, 5 un.); conjunto grafite R$ 180,00 (32 un.); bracelete R$ 185,00 (30 un.); anel R$ 180,00 (era R$ 250,00, 52 un.); conjunto flor R$ 180,00 (31 un.). Nenhum produto está marcado como destaque — a home mostra os 4 mais recentes (rosa, brinco, presilha e grafite). Pulseira riviera e conjunto azul celeste não estão no catálogo (ele nunca cadastrou) e as 9 roupas de exemplo do backup ficaram só no backup dele. Só existe a categoria **Acessórios**. WhatsApp da loja: 65984190364; Instagram: @sielladesign; Diamantino - MT. **Quem já usava a versão anterior e tem dados salvos no navegador continua vendo o catálogo antigo** (os dados ficam no `localStorage`): para ver o catálogo novo, use **Dados e segurança > Apagar catálogo e pedidos** e recarregue, ou abra o site em um navegador limpo.
+- **Banner como arquivo do site:** a foto do banner agora é `img/banner.jpg` (1170×1400, 168 KB) e aparece para todo mundo, no computador e no celular. Antes ela só existia no navegador do lojista, por isso no celular aparecia a ilustração gerada. O upload de banner no painel continua funcionando e salvando só neste navegador; para trocar o banner para todos, troque o arquivo `img/banner.jpg` e publique.
 - **Identidade Siella:** a loja agora nasce com o nome Siella, o logotipo dourado sobre vermelho (em `img/logo-siella.jpg`, também no cabeçalho, no rodapé e no painel) e o ícone da aba do navegador com o mesmo logo (favicon em vários tamanhos + `favicon.ico`). Paleta padrão quente: fundo creme `#f8f3ea`, texto quase-preto `#221c12`, vermelho Siella `#74020c` e dourado `#c9a227`, com a fonte Luxo (DM Serif Display + DM Sans). Há também um preset novo chamado **Siella** em Personalizar loja > Cores.
 - **Navegação estilo joalheria:** faixa de anúncio no topo com a frase da loja, cabeçalho que ganha sombra ao rolar, menu com sublinhado que cresce da esquerda para a direita, e submenu de categorias ao passar o mouse sobre Loja (no celular, as categorias aparecem dentro do menu aberto). A troca de tela tem um fade leve.
 - **Visual mais natural:** mais respiro entre as seções, micro-rótulos em caixa alta (“Nossas peças”, “Ofertas”), cards mais limpos com a imagem protagonista, preço com menos peso visual, botões mais retangulares e em caixa alta na vitrine, e rodapé com o logotipo. Nada de gradientes chamativos ou enfeites genéricos.
@@ -19,7 +21,8 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 **Todos os dados (produtos, pedidos, configurações, fotos) ficam no `localStorage` do navegador de quem administra.** Isso tem uma consequência importante:
 
-- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 9 acessórios da Siella).
+- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 7 acessórios da Siella).
+- O mesmo vale para o **banner, o logotipo e as outras configurações**: trocar o banner no painel muda só neste navegador. Para o banner aparecer para todo mundo, ele precisa ser um arquivo do site (por exemplo, `img/banner.jpg`) publicado junto com o código — envie a imagem para colocarmos no repositório.
 - Esta versão é ideal para **testar, aprender, apresentar e montar o catálogo**. Para vender de verdade a clientes reais, é preciso conectar um banco de dados (próxima seção).
 - Se você limpar os dados do navegador, tudo some. Use **Dados e segurança > Exportar backup** com frequência.
 
@@ -35,13 +38,13 @@ A senha do painel também fica no navegador e **não é segurança real**. Ela s
 
 1. Abra `admin.html`. No primeiro acesso você cria a senha (mínimo 8 caracteres).
 2. Vá em **Personalizar loja** e preencha o **número de WhatsApp** (sem ele a loja não consegue finalizar pedidos). Aproveite para trocar nome, logotipo, banner, cores e textos.
-3. Em **Dados e segurança > Apagar catálogo e pedidos**, você volta ao catálogo padrão (os 9 acessórios) e pode cadastrar os seus em **Categorias** e **Produtos**.
+3. Em **Dados e segurança > Apagar catálogo e pedidos**, você volta ao catálogo padrão (os 7 acessórios) e pode cadastrar os seus em **Categorias** e **Produtos**.
 
 ## Como funciona o pedido
 
 1. O cliente escolhe tamanho e cor, adiciona ao carrinho e clica em **Finalizar pedido**.
-2. Preenche nome, cidade (obrigatórios), telefone, endereço/retirada e observações (opcionais).
-3. O sistema abre `https://wa.me/<seu número>?text=<mensagem>` com o pedido organizado e codificado. **O cliente ainda precisa apertar "enviar" no WhatsApp.**
+2. Preenche nome, cidade (obrigatórios), telefone, endereço/retirada e observações (opcionais) e escolhe a **forma de pagamento**: Pix, Cartão (link) ou Dinheiro. Em dinheiro, pode informar o **troco** ou marcar que não precisa.
+3. O sistema abre `https://wa.me/<seu número>?text=<mensagem>` com o pedido organizado e codificado, incluindo a forma de pagamento e o troco. **O cliente ainda precisa apertar "enviar" no WhatsApp.**
 4. **O pedido não chega sozinho ao painel.** Você recebe a mensagem no WhatsApp, abre **Pedidos > Cadastrar pedido**, cola a mensagem (os campos são preenchidos automaticamente; confira) e salva.
 5. Nenhum pedido é considerado confirmado ou pago automaticamente. Você altera o status manualmente.
 

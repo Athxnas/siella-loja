@@ -62,6 +62,8 @@
       unitPrice: num(i.unitPrice),
     }));
     const c = o.customer || {};
+    const pay = ['pix', 'card', 'cash'].includes(c.payment) ? c.payment : '';
+    const changeFor = pay === 'cash' && Number.isFinite(Number(c.changeFor)) && Number(c.changeFor) > 0 ? Math.round(Number(c.changeFor) * 100) / 100 : null;
     return {
       id: o.id,
       number: o.number,
@@ -71,6 +73,9 @@
         city: String(c.city || '').trim(),
         address: String(c.address || '').trim(),
         notes: String(c.notes || '').trim(),
+        payment: pay,
+        changeFor,
+        noChange: pay === 'cash' && !!c.noChange,
       },
       items,
       total: orderTotal(items),

@@ -8,11 +8,16 @@
   const Loja = (global.Loja = global.Loja || {});
   const { fmtBRLPlain, normalizeWhats, parseMoney } = Loja.U;
 
+  const PAYMENT_METHODS = ['pix', 'card', 'cash'];
+  const PAYMENT_LABELS = { pix: 'Pix', card: 'Cartão (link de pagamento)', cash: 'Dinheiro' };
+  const paymentLabel = (m) => PAYMENT_LABELS[m] || '';
+
   /**
    * lines: [{ product, size, color, qty, unitPrice, subtotal }]
    * customer: { name, phone, city, address, notes }
+   * payment: { method: 'pix'|'card'|'cash', changeFor: number|null, noChange: boolean }
    */
-  function buildMessage({ storeName, lines, customer, total }) {
+  function buildMessage({ storeName, lines, customer, total, payment }) {
     const out = [];
     out.push(`*Novo pedido — ${storeName}*`, '', 'Olá! Gostaria de fazer um pedido:', '');
     lines.forEach((l, idx) => {
@@ -25,6 +30,15 @@
       out.push('');
     });
     out.push(`*TOTAL: ${fmtBRLPlain(total)}*`, '');
+    const pay = payment && PAYMENT_METHODS.includes(payment.method) ? payment : null;
+    if (pay) {
+      out.push(`Pagamento: ${PAYMENT_LABELS[pay.method]}`);
+      if (pay.method === 'cash') {
+        if (pay.noChange) out.push('Troco: não precisa');
+        else if (Number.isFinite(pay.changeFor) && pay.changeFor > 0) out.push(`Troco para: ${fmtBRLPlain(pay.changeFor)}`);
+      }
+      out.push('');
+    }
     out.push(`Cliente: ${customer.name}`);
     if (customer.phone) out.push(`Telefone: ${customer.phone}`);
     out.push(`Cidade: ${customer.city}`);
@@ -54,7 +68,7 @@
     const warnings = [];
     const lines = String(text || '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\*/g, '').trim());
     const items = [];
-    const customer = { name: '', phone: '', city: '', address: '', notes: '' };
+    const customer = { name: '', phone: '', city: '', address: '', notes: '', payment: '', changeFor: null, noChange: false };
     let current = null;
     let afterTotal = false;
 
@@ -86,6 +100,17 @@
         else if ((v = valueOf(line, 'cidade')) !== null) customer.city = v;
         else if ((v = valueOf(line, 'endere[cç]o/retirada', 'endere[cç]o', 'retirada')) !== null) customer.address = v;
         else if ((v = valueOf(line, 'observa[cç][aãoõ]+es', 'observa[cç][aã]o', 'obs')) !== null) customer.notes = v;
+        else if ((v = valueOf(line, 'pagamento')) !== null) {
+          const p = plain(v);
+          customer.payment = p.startsWith('pix') ? 'pix' : p.startsWith('cart') ? 'card' : p.startsWith('dinheiro') ? 'cash' : '';
+        }
+        else if ((v = valueOf(line, 'troco para')) !== null) {
+          const n = parseMoney(v);
+          customer.changeFor = Number.isFinite(n) && n > 0 ? n : null;
+        }
+        else if ((v = valueOf(line, 'troco')) !== null) {
+          if (/n[aã]o precisa/i.test(v)) customer.noChange = true;
+        }
       }
     }
 
@@ -104,5 +129,5 @@
     return { customer, items, warnings };
   }
 
-  Loja.WhatsApp = { buildMessage, buildUrl, chatUrl, parseMessage };
+  Loja.WhatsApp = { buildMessage, buildUrl, chatUrl, parseMessage, paymentLabel, PAYMENT_METHODS };
 })(window);

@@ -9,6 +9,15 @@
 
   const statusOptions = (cur) => Domain.ORDER_STATUSES.map((s) => `<option value="${s.key}" ${cur === s.key ? 'selected' : ''}>${esc(s.label)}</option>`).join('');
 
+  /** Texto curto da forma de pagamento para a lista (ex.: "Dinheiro · Troco para R$ 100,00"). */
+  const paymentText = (c) => {
+    if (!c.payment) return '';
+    const label = WhatsApp.paymentLabel(c.payment);
+    if (c.payment === 'cash' && Number.isFinite(c.changeFor) && c.changeFor > 0) return `${label} · Troco para ${fmtBRL(c.changeFor)}`;
+    if (c.payment === 'cash' && c.noChange) return `${label} · Sem troco`;
+    return label;
+  };
+
   function filtered() {
     const { q, status } = ctx.filters;
     const t = plain(q).trim();
@@ -34,7 +43,7 @@
       <tbody>${list.map((o) => `
         <tr data-id="${esc(o.id)}">
           <td><b>#${o.number}</b><br><small class="muted">${esc(fmtDate(o.createdAt))}</small></td>
-          <td>${esc(o.customer.name)}<br><small class="muted">${esc(o.customer.city)}${o.customer.phone ? ' · ' + esc(o.customer.phone) : ''}</small></td>
+          <td>${esc(o.customer.name)}<br><small class="muted">${esc(o.customer.city)}${o.customer.phone ? ' · ' + esc(o.customer.phone) : ''}${paymentText(o.customer) ? ' · ' + esc(paymentText(o.customer)) : ''}</small></td>
           <td>${o.items.reduce((s, i) => s + i.qty, 0)} un<br><small class="muted">${esc(o.items.slice(0, 2).map((i) => i.name).join(', '))}${o.items.length > 2 ? '…' : ''}</small></td>
           <td class="num">${fmtBRL(o.total)}</td>
           <td><select class="select status-select" data-status aria-label="Status do pedido ${o.number}">${statusOptions(o.status)}</select></td>
@@ -102,6 +111,13 @@
             <div class="form-grid">
               <div class="field"><label for="o-status">Status</label><select id="o-status" name="status" class="select">${statusOptions(base.status || 'aguardando')}</select>
                 <p class="hint">Confirmado em diante baixa o estoque e conta como venda. Cancelado ou Aguardando devolvem o estoque.</p></div>
+              <div class="field"><label for="o-pay">Forma de pagamento</label><select id="o-pay" name="payment" class="select">
+                <option value="">—</option>
+                <option value="pix" ${c.payment === 'pix' ? 'selected' : ''}>Pix</option>
+                <option value="card" ${c.payment === 'card' ? 'selected' : ''}>Cartão (link)</option>
+                <option value="cash" ${c.payment === 'cash' ? 'selected' : ''}>Dinheiro</option>
+              </select></div>
+              <div class="field" id="o-change-field" ${c.payment === 'cash' ? '' : 'hidden'}><label for="o-change">Troco para</label><input id="o-change" name="changeFor" inputmode="decimal" placeholder="0,00" value="${esc(moneyInputValue(c.changeFor))}"><p class="hint">Só para pagamento em dinheiro. Deixe em branco se o cliente não precisa de troco.</p></div>
               <div class="field"><label for="o-inotes">Anotações internas</label><textarea id="o-inotes" name="internalNotes" rows="3" placeholder="Pagamento, entrega, combinados… (o cliente não vê)">${esc(base.internalNotes || '')}</textarea></div>
             </div>
             ${wasDeducted ? '<div class="notice notice--info small">O estoque deste pedido já foi baixado. Se você mudar os itens, o estoque é reajustado.</div>' : ''}
@@ -134,6 +150,15 @@
     }
     drawItems();
 
+    const paySel = qs('#o-pay', m.el);
+    const changeField = qs('#o-change-field', m.el);
+    const syncPay = () => {
+      const isCash = paySel.value === 'cash';
+      changeField.hidden = !isCash;
+      if (!isCash) qs('#o-change', m.el).value = '';
+    };
+    paySel.addEventListener('change', syncPay);
+
     on(list, 'change', '[data-oi="product"]', (ev, sel) => {
       const row = sel.closest('.oi');
       const p = ctx.products.find((x) => x.id === sel.value);
@@ -163,6 +188,9 @@
       if (!r.items.length) { msg.textContent = r.warnings[0]; return; }
       items.length = 0; r.items.forEach((i) => items.push(i)); drawItems();
       ['name', 'phone', 'city', 'address', 'notes'].forEach((k) => { if (r.customer[k]) form[k].value = r.customer[k]; });
+      if (r.customer.payment) form.payment.value = r.customer.payment;
+      if (r.customer.changeFor != null) form.changeFor.value = moneyInputValue(r.customer.changeFor);
+      syncPay();
       msg.textContent = r.warnings.length ? r.warnings.join(' ') : `${r.items.length} item(ns) preenchido(s). Confira os dados.`;
     };
 
@@ -188,7 +216,10 @@
       try {
         const saved = await Domain.saveOrder({
           id: order && order.id, source: order ? order.source : (prefill ? 'whatsapp' : 'manual'),
-          customer: { name: form.name.value, phone: form.phone.value, city: form.city.value, address: form.address.value, notes: form.notes.value },
+          customer: {
+            name: form.name.value, phone: form.phone.value, city: form.city.value, address: form.address.value, notes: form.notes.value,
+            payment: form.payment.value, changeFor: form.payment.value === 'cash' && form.changeFor.value.trim() ? parseMoney(form.changeFor.value) : null,
+          },
           items: its, status: form.status.value, internalNotes: form.internalNotes.value,
         });
         m.close();

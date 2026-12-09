@@ -37,6 +37,7 @@
             </div>
             ${imageBox('logo', 'Logotipo', s.logo, false, 'Aparece no topo da loja no lugar do nome. Prefira fundo transparente (PNG).')}
             ${imageBox('banner', 'Banner principal', s.banner, true, 'Aparece na página inicial. Imagem vertical ou quadrada funciona melhor. Sem banner, usamos uma arte com as suas cores.')}
+            <p class="notice notice--info small">O banner, o logotipo, os produtos e as configurações ficam salvos só neste navegador. Se você trocar o banner aqui, ele muda neste aparelho, mas não aparece no celular dos clientes nem em outro computador. Para o banner valer para todo mundo, envie a imagem para colocar como arquivo do site (img/banner.jpg) e publicar.</p>
           </div></section>
 
           <section class="panel"><div class="panel__head"><h2 class="panel__title">Página inicial</h2></div><div class="panel__body stack">
