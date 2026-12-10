@@ -136,10 +136,16 @@
     /* Versão do catálogo/configurações. AUMENTE a cada
        publicação que mudar produtos ou configurações (e
        use o mesmo valor nos ?v= de index.html e admin.html):
-       na próxima abertura, cada navegador aplica o seed
-       novo sozinho (pedidos e senha do painel são mantidos).
-       Veja o README, seção "Como o site se atualiza". */
-    VERSION: '2026-12-08-06',
+       na próxima abertura, cada navegador baixa os arquivos
+       novos. No modo local, o navegador também aplica o
+       catálogo e as configurações novos por conta própria
+       (pedidos e senha do painel são mantidos). No modo
+       banco, a versão NÃO reescreve o catálogo do banco —
+       o banco é a verdade depois da migração; para mudar
+       o catálogo de todo mundo, mude no painel (vale na
+       hora) ou rode o SQL de migração. Veja o README,
+       seção "Como o site se atualiza". */
+    VERSION: '2026-12-08-07',
     DEFAULT_SETTINGS,
     build() {
       return {

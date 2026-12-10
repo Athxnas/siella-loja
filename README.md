@@ -4,7 +4,8 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Novidades desta versão
 
-- **O site agora se atualiza sozinho:** quem já visitou a loja passa a ver a versão nova automaticamente na próxima visita — sem limpar cache nem apagar dados. Cada publicação tem um número de versão (`Loja.Seed.VERSION` em `js/core/seed.js`): quando ele muda, o navegador aplica o catálogo e as configurações novos por conta própria, mantendo os pedidos e a senha do painel. Os arquivos de código também carregam `?v=` para o navegador baixar a versão nova em vez da guardada. Veja a seção "Como o site se atualiza sozinho" abaixo.
+- **Banco de dados real (Supabase) — migração pronta:** o site agora pode ler e gravar no Supabase em vez de só no navegador. Com o banco migrado, o que você muda no painel aparece no site na hora, para todo mundo — sem exportar backup nem sincronizar nada. O login do painel passa a ser com o **e-mail e a senha de administrador** cadastrados no Supabase (a senha local antiga não vale mais). As fotos enviadas no painel vão para o Storage (bucket `produtos`) e o site guarda só a URL. Se o banco estiver fora do ar ou vazio (migração ainda não rodada), a loja continua funcionando no modo local, com o catálogo padrão — o site nunca fica em branco por causa do banco. **Para ativar:** rode `supabase/seed-migration.sql` no SQL Editor (o arquivo já vem com os 7 produtos e as configurações atuais) e entre no painel com o e-mail e a senha que você criou. Veja a seção "Banco de dados (Supabase)" abaixo.
+- **O site agora se atualiza sozinho:** quem já visitou a loja passa a ver a versão nova automaticamente na próxima visita — sem limpar cache nem apagar dados. Cada publicação tem um número de versão (`Loja.Seed.VERSION` em `js/core/seed.js`): quando ele muda, o navegador baixa os arquivos novos (`?v=`) e, no modo local, aplica o catálogo e as configurações novos por conta própria, mantendo os pedidos e a senha do painel. No modo banco, a versão não reescreve o catálogo do banco — o banco é a verdade. Veja a seção "Como o site se atualiza sozinho" abaixo.
 - **Seção "Sobre a Siella" mais dinâmica:** o texto grande agora revela palavra por palavra conforme a rolagem (as palavras começam apagadas e ganham cor ao entrar na tela), no computador e no celular, sem travar a rolagem. As palavras-chave *detalhes* e *Diamantino* ganham itálico serifado e um sublinhado dourado que cresce junto com a revelação. A seção tem rótulo "Sobre a Siella", divisor dourado fino e um fundo creme/dourado bem suave, e os dados de contato do lado direito aparecem com ícones discretos (telefone, e-mail, endereço e horário) ao lado do botão do WhatsApp. O texto, o número e os dados não mudaram — só a apresentação. Quem prefere menos movimento (configuração do sistema) vê o texto inteiro de uma vez, sem animação.
 - **Formas de pagamento na finalização:** o cliente escolhe **Pix**, **Cartão (a loja envia o link de pagamento no WhatsApp)** ou **Dinheiro** antes de enviar o pedido. Em dinheiro, pode informar **troco para quanto** (com validação: o valor precisa ser pelo menos o total do pedido) ou marcar **“Não preciso de troco”**. A forma de pagamento e o troco vão na mensagem do WhatsApp, aparecem na lista de pedidos do painel e ficam salvos no pedido. A preferência do cliente é lembrada na próxima compra.
 - **Catálogo sincronizado com o painel do lojista:** 7 acessórios ativos, com nome, descrição, cores, preços e estoques exatos do backup novo do painel (exportado 2026-12-09): conjunto pedra rosa R$ 235,00 (50 un.); brinco gota R$ 80,00 (era R$ 150,00, 32 un.); presilha banana R$ 84,99 (era R$ 125,00, 4 un.); conjunto grafite R$ 180,00 (32 un.); bracelete R$ 185,00 (30 un.); anel R$ 180,00 (era R$ 250,00, 52 un.); conjunto flor R$ 180,00 (31 un.). O pedido nº 1 do backup (Leticia Queiroz, concluído) NÃO foi para o repositório — pedidos e dados de cliente ficam só no navegador do lojista, e o mecanismo de versão preserva os pedidos. Nenhum produto está marcado como destaque — a home mostra os 4 mais recentes (rosa, brinco, presilha e grafite). Pulseira riviera e conjunto azul celeste não estão no catálogo (ele nunca cadastrou) e as 9 roupas de exemplo do backup ficaram só no backup dele. Só existe a categoria **Acessórios**. WhatsApp da loja: 65984190364; Instagram: @sielladesign; Diamantino - MT.
@@ -21,33 +22,35 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Leia primeiro: o que esta versão é e o que não é
 
-**Todos os dados (produtos, pedidos, configurações, fotos) ficam no `localStorage` do navegador de quem administra.** Isso tem uma consequência importante:
+**Com o banco migrado, os dados (produtos, pedidos, configurações, fotos) ficam no Supabase e valem para todo mundo.** O que você muda no painel aparece no site na hora, em qualquer aparelho. Antes da migração (ou se o banco estiver fora do ar), a loja usa o modo local: os dados ficam no `localStorage` do navegador de quem administra, com as consequências abaixo. O painel avisa quando o banco está vazio e a migração ainda não foi rodada.
 
-- Os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 7 acessórios da Siella). Para o catálogo do site mudar para todo mundo, é preciso sincronizar o backup no código e publicar (veja "Como o site se atualiza sozinho" abaixo).
-- O mesmo vale para o **banner, o logotipo e as outras configurações**: trocar o banner no painel muda só neste navegador. Para o banner aparecer para todo mundo, ele precisa ser um arquivo do site (por exemplo, `img/banner.jpg`) publicado junto com o código — envie a imagem para colocarmos no repositório.
-- Esta versão é ideal para **testar, aprender, apresentar e montar o catálogo**. Para vender de verdade a clientes reais, é preciso conectar um banco de dados (próxima seção).
-- Se você limpar os dados do navegador, tudo some. Use **Dados e segurança > Exportar backup** com frequência.
+- No modo local, os produtos que você cadastra no painel aparecem na loja **no mesmo navegador e no mesmo endereço**. Um cliente que abrir o site publicado em outro celular **não verá** o que você cadastrou no seu computador: verá o catálogo padrão (os 7 acessórios da Siella). Para o catálogo do site mudar para todo mundo, é preciso sincronizar o backup no código e publicar (veja "Como o site se atualiza sozinho" abaixo).
+- O mesmo vale para o **banner, o logotipo e as outras configurações** no modo local: trocar o banner no painel muda só neste navegador. Para o banner aparecer para todo mundo, ele precisa ser um arquivo do site (por exemplo, `img/banner.jpg`) publicado junto com o código — envie a imagem para colocarmos no repositório.
+- Esta versão é ideal para **testar, aprender, apresentar e montar o catálogo**. Para vender de verdade a clientes reais, rode a migração do banco (próxima seção).
+- Se você limpar os dados do navegador no modo local, tudo some. Use **Dados e segurança > Exportar backup** com frequência.
 
-A senha do painel também fica no navegador e **não é segurança real**. Ela só evita abrir o painel por engano.
+A senha do painel agora é a do seu usuário no Supabase (e-mail + senha) e **é segurança real**: só quem está na tabela `admins` entra, e as gravações são validadas pelas regras do banco (RLS).
 
 ## Como o site se atualiza sozinho
 
 **O problema que existia:** quem já tinha visitado a loja continuava vendo a versão velha, porque o navegador guardava os dados (produtos e configurações) e os arquivos de código em cache. Publicar uma versão nova não mudava nada para essas pessoas.
 
-**Como funciona agora:**
+**Como funciona agora (modo local):**
 
-1. **Versão do seed:** `js/core/seed.js` tem `Loja.Seed.VERSION` (ex.: `'2026-12-08-05'`). Na abertura, o site compara essa versão com a guardada no navegador (`seedVersion`). Se for diferente, ele aplica o catálogo e as configurações novos **sozinho** (`Repo.data.applySeedUpdate()`), mantendo os **pedidos** (sem apagar e sem renumerar) e a **senha do painel**. Na primeira visita, o site nasce com o seed normalmente.
-2. **Versão nos arquivos (`?v=`):** `index.html` e `admin.html` carregam os CSS e JS com `?v=2026-12-08-05`. Quando a versão muda, o endereço do arquivo muda junto e o navegador baixa o código novo em vez de usar o guardado.
+1. **Versão do seed:** `js/core/seed.js` tem `Loja.Seed.VERSION` (ex.: `'2026-12-08-07'`). Na abertura, o site compara essa versão com a guardada no navegador (`seedVersion`). Se for diferente, ele aplica o catálogo e as configurações novos **sozinho** (`Repo.data.applySeedUpdate()`), mantendo os **pedidos** (sem apagar e sem renumerar). Na primeira visita, o site nasce com o seed normalmente.
+2. **Versão nos arquivos (`?v=`):** `index.html` e `admin.html` carregam os CSS e JS com `?v=2026-12-08-07`. Quando a versão muda, o endereço do arquivo muda junto e o navegador baixa o código novo em vez de usar o guardado.
 3. **Restaurar backup não é desfeito:** ao restaurar um backup (ou voltar aos exemplos), a versão guardada passa a ser a atual — senão, a próxima abertura substituiria o backup restaurado pelo seed do site.
 4. **O carrinho continua seguro:** se um produto sumir do catálogo novo, ele é removido do carrinho com aviso (`Cart.sync`), sem quebrar a loja.
 
-**Para publicar uma versão nova que mude o catálogo ou as configurações:**
+**No modo banco (Supabase), a versão NÃO reescreve o catálogo:** o banco é a verdade depois da migração. A versão só força o navegador a baixar os arquivos novos (`?v=`). Para mudar o catálogo de todo mundo, mude no painel (vale na hora) ou rode o SQL de migração de novo.
+
+**Para publicar uma versão nova que mude o catálogo ou as configurações (modo local):**
 
 1. Aumente `Loja.Seed.VERSION` em `js/core/seed.js` (ex.: `'2026-12-08-06'`).
 2. Use **o mesmo valor** nos `?v=` de `index.html` e de `admin.html` (todos os CSS e JS).
 3. Publique. Em até ~10 minutos (tempo que o GitHub Pages pode guardar a página inicial em cache), todo mundo passa a ver a versão nova sozinho — visitante novo e quem já tinha visitado.
 
-**Fluxo de trabalho do lojista (importante):** o que você muda no painel **não** vai para o site sozinho. Para o site mostrar o que você cadastrou ou alterou no painel: **1)** exporte o backup em **Dados e segurança > Exportar backup**; **2)** envie o backup para sincronizar no código (catálogo/configurações) e publicar. **Se sair uma atualização sem o seu backup, o site passa a mostrar o que está no git e a sua mudança no painel se perde** — por isso, exporte o backup sempre que mudar algo no painel, antes de pedir uma atualização.
+**Fluxo de trabalho do lojista (modo local — importante):** o que você muda no painel **não** vai para o site sozinho. Para o site mostrar o que você cadastrou ou alterou no painel: **1)** exporte o backup em **Dados e segurança > Exportar backup**; **2)** envie o backup para sincronizar no código (catálogo/configurações) e publicar. **Se sair uma atualização sem o seu backup, o site passa a mostrar o que está no git e a sua mudança no painel se perde** — por isso, exporte o backup sempre que mudar algo no painel, antes de pedir uma atualização. **No modo banco, esse fluxo não existe: o painel já é o site.**
 
 ## Como abrir
 
@@ -57,7 +60,7 @@ A senha do painel também fica no navegador e **não é segurança real**. Ela s
 
 ## Primeiros passos no painel
 
-1. Abra `admin.html`. No primeiro acesso você cria a senha (mínimo 8 caracteres).
+1. Abra `admin.html`. Entre com o **e-mail e a senha de administrador** cadastrados no Supabase. Se esqueceu a senha, use "Esqueci a senha" na tela de login.
 2. Vá em **Personalizar loja** e preencha o **número de WhatsApp** (sem ele a loja não consegue finalizar pedidos). Aproveite para trocar nome, logotipo, banner, cores e textos.
 3. Em **Dados e segurança > Apagar catálogo e pedidos**, você volta ao catálogo padrão (os 7 acessórios) e pode cadastrar os seus em **Categorias** e **Produtos**.
 
@@ -82,38 +85,51 @@ A senha do painel também fica no navegador e **não é segurança real**. Ela s
 index.html / admin.html        páginas da loja e do painel
 css/    base.css (tokens e componentes) · store.css · admin.css
 js/core/
-  storage.js      adaptador de armazenamento (localStorage)
+  storage.js      adaptador de armazenamento (localStorage — modo local/fallback)
+  supabase-config.js  URL e chave pública do Supabase (só a anon — nunca a service_role)
+  supabase-adapter.js adaptador do banco + escolha com fallback local
   repository.js   acesso aos dados + regras (estoque, status, indicadores)
   seed.js         configurações padrão e catálogo da loja (7 acessórios Siella) + VERSION do seed
-  images.js       silhuetas provisórias e redução de fotos enviadas
+  images.js       silhuetas provisórias, redução de fotos e upload para o Storage
   theme.js        aplica as cores salvas
   utils.js        formatação, ícones, modais, avisos
 js/store/         cart.js · whatsapp.js (monta e lê mensagens) · app.js (telas)
-js/admin/         auth.js · admin.js · pages/ (uma tela por arquivo)
-supabase/schema.sql   esquema para a migração (não testado)
+js/admin/         auth.js (login via Supabase Auth) · admin.js · pages/ (uma tela por arquivo)
+supabase/schema.sql        esquema do banco (tabelas + RLS)
+supabase/storage.sql       políticas do bucket de fotos
+supabase/seed-migration.sql  migração inicial: 7 produtos + configurações (rodar no SQL Editor)
 img/    logotipo Siella (logo-siella.jpg) e favicons em vários tamanhos
 fonts/            Archivo (licença OFL), hospedada localmente
 ```
 
 Para mudar a aparência, as cores e a tipografia ficam como variáveis no topo de `css/base.css`.
 
-## Conectar a um banco real (Supabase)
+## Banco de dados (Supabase)
 
-As telas nunca falam direto com o `localStorage`: tudo passa por `Loja.Repo` (`js/core/repository.js`), que usa um **adaptador** (`js/core/storage.js`). Para migrar:
+As telas nunca falam direto com o `localStorage` nem com o banco: tudo passa por `Loja.Repo` (`js/core/repository.js`), que usa um **adaptador**. O adaptador é escolhido em `Repo.init()` (`js/core/supabase-adapter.js`):
 
-1. Crie um projeto no Supabase (há plano gratuito) e rode `supabase/schema.sql` no SQL Editor. **Revise o arquivo antes**: ele não foi testado em um projeto real.
-2. Crie seu usuário em Authentication e inclua o UUID na tabela `admins`.
-3. Crie o bucket público `produtos` para as fotos.
-4. Escreva um adaptador com a mesma interface do `LocalAdapter` (`getAll`, `getOne`, `put`, `putMany`, `remove`, `getSettings`, `saveSettings`, `getMeta`, `setMeta`, `exportAll`, `importAll`, `clearAll`) usando `@supabase/supabase-js`, e registre-o com `Loja.Repo.use(meuAdaptador)` antes de `Repo.init()`. Em `getAll`/`put`, converta `snake_case` do banco para os campos do sistema (`promo_price` ↔ `promoPrice`).
-5. Troque `js/admin/auth.js` por login via **Supabase Auth** e deixe as regras de acesso por conta do RLS.
-6. Troque o envio de fotos (hoje convertidas em texto base64) por upload para o Storage, guardando só a URL no produto.
+- **Banco acessível e com produtos → Supabase** (`js/core/supabase-adapter.js`, mesma interface do `LocalAdapter`, com conversão `snake_case` ↔ `camelCase`: `promo_price` ↔ `promoPrice` etc.). O login do painel é via **Supabase Auth** (`js/admin/auth.js`): e-mail + senha, e só entra quem está na tabela `admins` (confirmado com a função `is_admin()`). As regras de acesso ficam por conta do **RLS**: o público só lê o catálogo ativo, as categorias e as configurações; escrever, ver pedidos e ver produtos inativos é só para administradores.
+- **Banco fora do ar (projeto pausado, sem rede, CDN fora) ou vazio (migração ainda não rodada) → modo local** (`LocalAdapter`, `localStorage`), com o catálogo padrão. A loja **nunca** fica em branco por causa do banco. O painel mostra um aviso quando o banco está vazio.
+- **Fotos:** o upload no painel envia para o bucket público `produtos` do Storage e guarda só a URL pública no produto. Se o envio falhar, o painel mostra o erro — nunca salva a foto como base64 no banco. As fotos atuais do catálogo continuam como arquivos do site (`img/produtos/*.jpg`).
 
-Esta integração **não está implementada** nesta versão. O esquema e o passo a passo são o ponto de partida.
+**Para migrar (feito uma vez):**
+
+1. Crie o projeto no Supabase e rode `supabase/schema.sql` no SQL Editor.
+2. Crie o bucket público `produtos` e rode `supabase/storage.sql` no SQL Editor.
+3. Crie seu usuário em Authentication e inclua o UUID na tabela `admins` (`insert into public.admins (user_id) values ('<UUID>');`).
+4. Rode `supabase/seed-migration.sql` no SQL Editor — ele insere as configurações, a categoria Acessórios, os 7 produtos e os metadados (é idempotente: pode rodar de novo sem duplicar). Ele **não** migra pedidos.
+5. Entre no painel com o e-mail e a senha que você criou.
+
+**Se o projeto pausar:** o Supabase pausa projetos gratuitos sem uso. A loja continua funcionando no modo local para os visitantes (o painel avisa que o banco está fora do ar). Para voltar, reative o projeto no painel do Supabase — os dados continuam lá.
+
+**Nunca** coloque no código do site a chave `service_role` do Supabase nem senhas. Só a chave pública (`anon`, em `js/core/supabase-config.js`) pode ir para o navegador, e só com o RLS ativo. A chave `service_role` ignora as regras e dá acesso total ao banco: ela fica só no painel do Supabase.
+
+**E-mail de redefinição de senha:** o link de "Esqueci a senha" volta para `admin.html`. Para funcionar, cadastre a URL do painel (ex.: `https://athxnas.github.io/siella-loja/admin.html`) em **Authentication > URL Configuration > Redirect URLs** no Supabase.
 
 ## Publicar com segurança
 
 - Publique por **HTTPS** (Netlify, Vercel, Cloudflare Pages e GitHub Pages têm plano gratuito).
-- **Não use a senha local como proteção.** Qualquer pessoa pode abrir `admin.html` e apagar a senha pelo navegador dela. Em produção, o acesso ao painel e às gravações deve ser validado por servidor (Supabase Auth + RLS).
+- O acesso ao painel e às gravações é validado pelo servidor (Supabase Auth + RLS). A senha local antiga não existe mais.
 - Nunca coloque no código do site a chave `service_role` do Supabase nem senhas. Só a chave pública (`anon`) pode ir para o navegador, e só com o RLS ativo.
 - Cadastre apenas os e-mails que devem administrar na tabela `admins`.
 - Defina o número de WhatsApp e os textos pelo painel; eles são públicos por natureza.
@@ -122,7 +138,6 @@ Esta integração **não está implementada** nesta versão. O esquema e o passo
 
 ## Limites conhecidos
 
-- Cerca de 5 MB de armazenamento no navegador: as fotos são reduzidas (lado maior de 900 px) para caber, mas muitas fotos enchem o espaço. O painel avisa quando acaba.
-- Um navegador por vez: duas pessoas administrando em computadores diferentes não compartilham dados (só com banco real).
-- Pedidos não são numerados nem sincronizados entre aparelhos.
+- No modo local, cerca de 5 MB de armazenamento no navegador: as fotos são reduzidas (lado maior de 900 px) para caber, mas muitas fotos enchem o espaço. O painel avisa quando acaba. No modo banco, as fotos vão para o Storage e esse limite não existe.
+- Pedidos não são numerados nem sincronizados entre aparelhos no modo local; no modo banco, os pedidos ficam no banco e valem para o painel em qualquer aparelho (a numeração vem do banco).
 - A leitura da mensagem colada funciona com o formato gerado por esta loja; mensagens editadas à mão podem exigir ajuste dos campos.

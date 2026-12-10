@@ -3,8 +3,10 @@
    pedidos, configurações) + regras de negócio
 
    A interface (telas) só usa Loja.Repo e Loja.Domain.
-   Para usar Supabase no futuro, troque o adaptador em
-   Repo.use(...) — as telas não precisam mudar.
+   O adaptador é escolhido em Repo.init(): Supabase quando o
+   banco está acessível e com dados (ou sempre, no painel),
+   com fallback para o LocalAdapter (localStorage) quando o
+   banco está fora do ar ou vazio — veja js/core/supabase-adapter.js.
    ========================================================= */
 (function (global) {
   'use strict';
@@ -95,12 +97,21 @@
     adapter: Loja.LocalAdapter,
     use(adapter) { Repo.adapter = adapter; },
 
-    /** Na primeira abertura grava as configurações e os dados de exemplo.
-        Depois, quando o seed publicado tiver uma versão nova, aplica o
-        catálogo e as configurações do seed (pedidos e senha do painel
-        são mantidos — veja Repo.data.applySeedUpdate). */
-    async init() {
+    /** Escolhe o adaptador (Supabase com fallback local) e prepara os
+        dados. Com o banco ativo, NUNCA semeia dados de exemplo: o
+        visitante anônimo nem tem permissão de escrita, e a migração
+        é feita pelo SQL (supabase/seed-migration.sql). Com o modo
+        local, mantém o comportamento atual: na primeira abertura
+        grava os dados de exemplo e, quando o seed publicado tiver
+        uma versão nova, aplica o catálogo e as configurações do
+        seed (pedidos e senha do painel são mantidos — veja
+        Repo.data.applySeedUpdate). */
+    async init(options) {
+      if (Loja.Supabase && Loja.Supabase.selectAdapter) {
+        await Loja.Supabase.selectAdapter(options && options.forPanel);
+      }
       const a = Repo.adapter;
+      if (a === Loja.SupabaseAdapter) return;
       if (!(await a.getMeta('initialized'))) await Repo.data.resetToSample();
       if ((await a.getMeta('seedVersion')) !== Loja.Seed.VERSION) await Repo.data.applySeedUpdate();
     },

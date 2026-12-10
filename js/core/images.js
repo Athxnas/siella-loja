@@ -180,5 +180,32 @@
     });
   }
 
-  Loja.Img = { placeholder, cover, heroArt, guessKind, fileToDataUrl };
+  /** Envia uma foto para o bucket "produtos" do Supabase e devolve
+      a URL pública. Exige sessão de administrador (o Storage só
+      aceita upload de admin). Se falhar, lança erro — NUNCA salva
+      base64 silenciosamente no banco. */
+  async function uploadToStorage(file, { max = 900, quality = 0.78, keepPng = false } = {}) {
+    const sb = Loja.Supabase && Loja.Supabase.client;
+    if (!sb) throw new Error('Não foi possível conectar ao banco de dados para enviar a foto.');
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('Entre no painel com o e-mail e a senha de administrador para enviar fotos.');
+    const dataUrl = await fileToDataUrl(file, { max, quality, keepPng });
+    const blob = await (await fetch(dataUrl)).blob();
+    const ext = keepPng && file.type === 'image/png' ? 'png' : 'jpg';
+    const base = (file.name || 'foto').replace(/\.[^.]*$/, '').toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'foto';
+    const key = Date.now() + '-' + base + '.' + ext;
+    const { error } = await sb.storage.from('produtos').upload(key, blob, { contentType: 'image/' + ext, upsert: false });
+    if (error) throw new Error('Não foi possível enviar a foto: ' + (error.message || 'tente de novo.'));
+    return sb.storage.from('produtos').getPublicUrl(key).data.publicUrl;
+  }
+
+  /** Envio de foto: no modo banco vai para o Storage; no modo
+      local vira data URL (como antes). */
+  async function upload(file, opts) {
+    if (Loja.Supabase && Loja.Supabase.mode === 'supabase') return uploadToStorage(file, opts);
+    return fileToDataUrl(file, opts);
+  }
+
+  Loja.Img = { placeholder, cover, heroArt, guessKind, fileToDataUrl, upload, uploadToStorage };
 })(window);

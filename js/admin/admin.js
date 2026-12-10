@@ -30,28 +30,27 @@
 
   /* ---------- login ---------- */
   function showLogin() {
-    const setup = !Auth.hasPassword();
     const root = qs('#auth');
     qs('#app').hidden = true;
     root.hidden = false;
     document.title = 'Acesso — Painel';
     const name = esc((Admin.settings && Admin.settings.storeName) || 'Loja');
+    const dbDown = !(Loja.Supabase && Loja.Supabase.client) || Loja.Supabase.mode === 'unavailable';
     root.innerHTML = `
       <div class="auth__card">
         <p class="auth__brand">${name}</p>
-        <h1 class="auth__title">${setup ? 'Crie a senha do painel' : 'Entrar no painel'}</h1>
-        <p class="muted">${setup
-          ? 'Primeiro acesso. Escolha uma senha com pelo menos 8 caracteres para abrir o painel neste navegador.'
-          : 'Digite a senha para gerenciar a loja.'}</p>
+        <h1 class="auth__title">Entrar no painel</h1>
+        <p class="muted">Use o e-mail e a senha de administrador cadastrados no Supabase.</p>
+        ${dbDown ? '<div class="notice notice--error"><b>Não foi possível conectar ao banco de dados.</b><br>A loja continua funcionando para os visitantes. Verifique a conexão e recarregue a página.</div>' : ''}
         <form id="auth-form" class="stack" novalidate>
-          <div class="field" data-f="pw"><label for="a-pw">${setup ? 'Nova senha' : 'Senha'}</label>
-            <input id="a-pw" name="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}"><p class="error-msg" hidden></p></div>
-          ${setup ? `<div class="field" data-f="pw2"><label for="a-pw2">Repita a senha</label>
-            <input id="a-pw2" name="pw2" type="password" autocomplete="new-password"><p class="error-msg" hidden></p></div>` : ''}
-          <button class="btn btn--primary btn--lg btn--block" type="submit">${setup ? 'Criar senha e entrar' : 'Entrar'}</button>
+          <div class="field" data-f="email"><label for="a-email">E-mail</label>
+            <input id="a-email" name="email" type="email" autocomplete="username" inputmode="email"><p class="error-msg" hidden></p></div>
+          <div class="field" data-f="pw"><label for="a-pw">Senha</label>
+            <input id="a-pw" name="pw" type="password" autocomplete="current-password"><p class="error-msg" hidden></p></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" ${dbDown ? 'disabled' : ''}>Entrar</button>
         </form>
-        ${setup ? '' : '<button type="button" class="linklike" data-forgot>Esqueci a senha</button>'}
-        <p class="auth__note">Proteção local, só para este navegador. Para publicar a loja de verdade, o acesso precisa ser validado por um servidor (veja o README).</p>
+        <button type="button" class="linklike" data-forgot>Esqueci a senha</button>
+        <p class="auth__note">O acesso é validado pelo servidor (Supabase Auth). Só entra quem está na lista de administradores da loja.</p>
         <a class="auth__back" href="index.html">← Voltar para a loja</a>
       </div>`;
     const form = qs('#auth-form');
@@ -60,36 +59,34 @@
       f.classList.toggle('has-error', !!m);
       const e = qs('.error-msg', f); e.hidden = !m; e.textContent = m || '';
     };
-    form.addEventListener('input', () => { err('pw', ''); err('pw2', ''); });
+    form.addEventListener('input', () => { err('email', ''); err('pw', ''); });
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      const email = form.email.value.trim();
       const pw = form.pw.value;
       const btn = qs('button[type=submit]', form);
-      err('pw', ''); err('pw2', '');
+      err('email', ''); err('pw', '');
       try {
-        if (setup) {
-          if (pw.length < 8) return err('pw', 'Use pelo menos 8 caracteres.');
-          if (pw !== form.pw2.value) return err('pw2', 'As senhas não são iguais.');
-          btn.disabled = true;
-          await Auth.setPassword(pw);
-          start();
-        } else {
-          if (!pw) return err('pw', 'Digite a senha.');
-          btn.disabled = true;
-          const r = await Auth.login(pw);
-          if (r.ok) start();
-          else err('pw', r.wait ? `Muitas tentativas. Aguarde ${r.wait} segundos.` : 'Senha incorreta.');
-        }
+        if (!email) return err('email', 'Informe o e-mail.');
+        if (!pw) return err('pw', 'Digite a senha.');
+        btn.disabled = true;
+        const r = await Auth.login(email, pw);
+        if (r.ok) start();
+        else if (r.notAdmin) err('pw', 'Este usuário não é administrador da loja.');
+        else err('pw', 'E-mail ou senha inválidos.');
       } catch (e) { err('pw', Admin.errorText(e)); }
       btn.disabled = false;
     });
     const forgot = qs('[data-forgot]', root);
     if (forgot) forgot.addEventListener('click', async () => {
-      const ok = await U.confirmDialog({
-        title: 'Redefinir a senha', danger: true, confirmLabel: 'Apagar senha',
-        message: 'Esta versão guarda a senha só neste navegador. Para redefinir, a senha atual é apagada e você cria outra. Os produtos e pedidos não são afetados. Qualquer pessoa com acesso a este navegador pode fazer isso — por isso ela não substitui a segurança de um servidor.',
-      });
-      if (ok) { Auth.resetPassword(); showLogin(); }
+      const email = form.email.value.trim();
+      if (!email) { err('email', 'Digite o e-mail acima para receber o link.'); qs('#a-email', form).focus(); return; }
+      forgot.disabled = true;
+      try {
+        await Auth.sendResetEmail(email);
+        toast('Link de redefinição enviado para ' + email + '. Verifique a caixa de entrada (e o spam).');
+      } catch (e) { Admin.fail(e); }
+      forgot.disabled = false;
     });
     qs('input', form).focus();
   }
@@ -171,6 +168,7 @@
   }
 
   async function start() {
+    await Auth.refresh();
     await Admin.loadSettings();
     if (!Auth.isLoggedIn()) { showLogin(); return; }
     shell();
@@ -179,11 +177,16 @@
 
   async function boot() {
     try {
-      await Repo.init();
+      await Repo.init({ forPanel: true });
       await Admin.loadSettings();
     } catch (e) {
       qs('#auth').hidden = false;
-      qs('#auth').innerHTML = `<div class="auth__card"><h1 class="auth__title">Não foi possível abrir o painel</h1><p class="muted">O navegador bloqueou o armazenamento local. Ative o armazenamento do site e recarregue.</p></div>`;
+      qs('#auth').innerHTML = `<div class="auth__card"><h1 class="auth__title">Não foi possível abrir o painel</h1><p class="muted">Não foi possível conectar ao banco de dados. A loja continua funcionando para os visitantes. Verifique a conexão e recarregue a página.</p></div>`;
+      return;
+    }
+    if (Loja.Supabase && Loja.Supabase.mode === 'unavailable') {
+      qs('#auth').hidden = false;
+      qs('#auth').innerHTML = `<div class="auth__card"><h1 class="auth__title">Banco de dados fora do ar</h1><p class="muted">Não foi possível conectar ao Supabase (projeto pausado, sem conexão ou erro ao carregar). A loja continua funcionando para os visitantes no modo local. Verifique o projeto no painel do Supabase e recarregue.</p></div>`;
       return;
     }
     window.addEventListener('hashchange', () => { if (Auth.isLoggedIn()) renderPage(); });

@@ -218,7 +218,7 @@
       msg.textContent = 'Processando fotos…';
       let failed = 0;
       for (const f of list) {
-        try { st.images.push(await Img.fileToDataUrl(f)); }
+        try { st.images.push(await Img.upload(f)); }
         catch (e) { failed += 1; toast(`${f.name}: ${e.message}`, 'error'); }
       }
       msg.textContent = failed ? '' : '';

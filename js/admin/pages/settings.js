@@ -174,7 +174,7 @@
         if (!f || !f.files[0]) return;
         const id = f.dataset.file;
         try {
-          draft[id] = await Img.fileToDataUrl(f.files[0], id === 'logo' ? { max: 480, keepPng: true } : { max: 1400, quality: 0.8 });
+          draft[id] = await Img.upload(f.files[0], id === 'logo' ? { max: 480, keepPng: true } : { max: 1400, quality: 0.8 });
           drawBox(id);
           toast('Imagem carregada. Clique em Salvar alterações para publicar.', 'info');
         } catch (e) { Admin.fail(e); }

@@ -10,7 +10,6 @@
     const m = U.openModal({
       title: 'Alterar senha do painel', size: 'sm',
       body: `<form id="pw-form" class="stack" novalidate>
-        <div class="field" data-f="cur"><label for="pw-cur">Senha atual</label><input id="pw-cur" name="cur" type="password" autocomplete="current-password"><p class="error-msg" hidden></p></div>
         <div class="field" data-f="n1"><label for="pw-n1">Nova senha</label><input id="pw-n1" name="n1" type="password" autocomplete="new-password"><p class="error-msg" hidden></p></div>
         <div class="field" data-f="n2"><label for="pw-n2">Repita a nova senha</label><input id="pw-n2" name="n2" type="password" autocomplete="new-password"><p class="error-msg" hidden></p></div>
       </form>`,
@@ -20,12 +19,11 @@
     const err = (n, msg) => { const f = qs(`[data-f="${n}"]`, form); f.classList.toggle('has-error', !!msg); const e = qs('.error-msg', f); e.hidden = !msg; e.textContent = msg || ''; };
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      ['cur', 'n1', 'n2'].forEach((n) => err(n, ''));
+      ['n1', 'n2'].forEach((n) => err(n, ''));
       try {
-        if (!(await Auth.verify(form.cur.value))) return err('cur', 'Senha atual incorreta.');
         if (form.n1.value.length < 8) return err('n1', 'Use pelo menos 8 caracteres.');
         if (form.n1.value !== form.n2.value) return err('n2', 'As senhas não são iguais.');
-        await Auth.setPassword(form.n1.value);
+        await Auth.changePassword(form.n1.value);
         m.close(); toast('Senha alterada.');
       } catch (e) { Admin.fail(e); }
     });
@@ -36,9 +34,21 @@
     async render() {
       const [products, orders, cats] = await Promise.all([Repo.products.list(), Repo.orders.list(), Repo.categories.list()]);
       const used = Repo.adapter.usage ? Repo.adapter.usage() : 0;
+      const inSupabase = Loja.Supabase && Loja.Supabase.mode === 'supabase';
+      const dbEmpty = inSupabase && Loja.Supabase.dbEmpty;
+      const notice = inSupabase
+        ? `<div class="notice notice--info"><b>Os dados desta loja ficam no banco de dados (Supabase) e valem para todos os visitantes.</b> O que você mudar aqui no painel aparece no site na hora, sem precisar exportar backup nem sincronizar nada. Exporte um backup de vez em quando por segurança.</div>`
+        : `<div class="notice notice--warn"><b>Os dados desta loja ficam neste navegador.</b> Se você limpar os dados do navegador ou trocar de computador, eles somem. Exporte um backup com frequência e guarde o arquivo em local seguro.<br><br><b>Como o site se atualiza:</b> quando sai uma versão nova do site, os navegadores passam a usá-la sozinhos na próxima visita (produtos, preços, banner e cores novos aparecem sem você fazer nada). Mas o que você cadastrar ou mudar aqui no painel <b>não</b> vai para o site sozinho: para isso, exporte o backup aqui e envie para sincronizar no git antes de pedir a atualização. <b>Se você mudar algo no painel e depois sair uma atualização sem o backup, a atualização substitui pelo que está no git e a sua mudança se perde.</b> Por isso, exporte o backup sempre que mudar algo no painel.</div>`;
+      const migration = dbEmpty
+        ? `<div class="notice notice--warn"><b>O banco de dados está vazio.</b> Rode o arquivo <code>supabase/seed-migration.sql</code> no SQL Editor do Supabase para migrar os produtos e as configurações da loja. Até lá, a loja mostra o catálogo padrão para os visitantes.</div>`
+        : '';
+      const subtitle = inSupabase
+        ? `${products.length} produtos · ${cats.length} categorias · ${orders.length} pedidos · dados no banco Supabase`
+        : `${products.length} produtos · ${cats.length} categorias · ${orders.length} pedidos · ${kb(used)} em uso (limite do navegador: cerca de 5 MB)`;
       const html = `
-        <div class="notice notice--warn"><b>Os dados desta loja ficam neste navegador.</b> Se você limpar os dados do navegador ou trocar de computador, eles somem. Exporte um backup com frequência e guarde o arquivo em local seguro.<br><br><b>Como o site se atualiza:</b> quando sai uma versão nova do site, os navegadores passam a usá-la sozinhos na próxima visita (produtos, preços, banner e cores novos aparecem sem você fazer nada). Mas o que você cadastrar ou mudar aqui no painel <b>não</b> vai para o site sozinho: para isso, exporte o backup aqui e envie para sincronizar no git antes de pedir a atualização. <b>Se você mudar algo no painel e depois sair uma atualização sem o backup, a atualização substitui pelo que está no git e a sua mudança se perde.</b> Por isso, exporte o backup sempre que mudar algo no painel.</div>
-        <section class="panel"><div class="panel__head"><h2 class="panel__title">Backup</h2><span class="muted small">${products.length} produtos · ${cats.length} categorias · ${orders.length} pedidos · ${kb(used)} em uso (limite do navegador: cerca de 5 MB)</span></div>
+        ${notice}
+        ${migration}
+        <section class="panel"><div class="panel__head"><h2 class="panel__title">Backup</h2><span class="muted small">${subtitle}</span></div>
           <div class="panel__body data-actions">
             <div class="item"><p><b>Exportar backup</b><span class="muted">Baixa um arquivo com produtos, categorias, pedidos e configurações. Não inclui a senha.</span></p><button type="button" class="btn btn--primary" data-export>${Icons.download}Exportar backup</button></div>
             <div class="item"><p><b>Restaurar backup</b><span class="muted">Substitui os dados atuais pelos de um arquivo exportado antes.</span></p>
@@ -46,7 +56,7 @@
           </div></section>
         <section class="panel"><div class="panel__head"><h2 class="panel__title">Acesso</h2></div>
           <div class="panel__body data-actions">
-            <div class="item"><p><b>Alterar senha do painel</b><span class="muted">A senha protege só este navegador. Não substitui a segurança de um servidor.</span></p><button type="button" class="btn btn--ghost" data-pw>Alterar senha</button></div>
+            <div class="item"><p><b>Alterar senha do painel</b><span class="muted">A senha é a do seu usuário administrador no Supabase. Se esquecer, use "Esqueci a senha" na tela de login.</span></p><button type="button" class="btn btn--ghost" data-pw>Alterar senha</button></div>
           </div></section>
         <section class="panel danger-zone"><div class="panel__head"><h2 class="panel__title">Começar do zero</h2></div>
           <div class="panel__body data-actions">
