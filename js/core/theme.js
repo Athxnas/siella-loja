@@ -31,8 +31,8 @@
       id: 'editorial', name: 'Editorial', desc: 'Ar de revista: serifa leve e letras altas',
       display: "'Cormorant Garamond', Georgia, serif",
       body: "'Jost', system-ui, sans-serif",
-      google: ['Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600', 'Jost:wght@400;500;600'],
-      weight: 600, stretch: 'normal', spacing: '-0.01em',
+      google: null, // fontes já estão no site (fonts/), sem Google Fonts
+      weight: 500, stretch: 'normal', spacing: '-0.01em',
     },
     {
       id: 'minimalista', name: 'Minimalista', desc: 'Limpa e espaçada, sem excessos',
@@ -108,7 +108,6 @@
 
     const pair = fontPair(settings.fontPair);
     loadFonts(pair);
-    if (settings.titleEffect === 'italic') loadAccentItalic();
     root.setProperty('--font-display', pair.display);
     root.setProperty('--font-body', pair.body);
     root.setProperty('--font-display-weight', String(pair.weight));
@@ -138,7 +137,7 @@
       { name: 'Blush', primary: '#a34d63', highlight: '#d9a5b3', background: '#f7ecee', ink: '#241418' },
       { name: 'Esmeralda', primary: '#0f5b4a', highlight: '#c9a227', background: '#edf3ef', ink: '#122019' },
       { name: 'Terracota', primary: '#b4552d', highlight: '#e0a458', background: '#f7efe8', ink: '#241812' },
-      { name: 'Siella', primary: '#74020c', highlight: '#c9a227', background: '#f8f3ea', ink: '#221c12' },
+      { name: 'Siella', primary: '#6e1631', highlight: '#b08d3c', background: '#faf8f5', ink: '#16110f' },
     ],
   };
 })(window);

@@ -4,6 +4,9 @@ Loja virtual completa em HTML, CSS e JavaScript puros: não precisa instalar nad
 
 ## Novidades desta versão
 
+- **Redesign completo da vitrine (estilo joalheria de luxo):** novo visual inspirado em Pandora, Vivara e Prada — fundo claro, tipografia serifada elegante (Cormorant Garamond + Jost, já incluídas na pasta `fonts/`, sem depender do Google Fonts), botões retos em caixa alta e a foto como protagonista. Novidades: faixa de avisos que alterna mensagens; cabeçalho com logo centralizado, que encolhe ao rolar; menu "Loja" com mega menu; busca em tela cheia com resultados ao vivo; hero em tela dividida; faixa de benefícios; "Compre por categoria" (gerado automaticamente a partir dos produtos); carrossel de Novidades; destaque em fundo escuro; promoções; seção Sobre com foto; faixa das lives do Instagram; rodapé escuro completo; botão flutuante de WhatsApp. No catálogo há filtros com chips removíveis e uma página de produto com zoom na foto, acordeões (detalhes, envio, pagamento, cuidados), botão "Tirar dúvidas no WhatsApp" e barra de compra fixa no celular. **Favoritos:** o coração nos produtos salva as peças no navegador do cliente. O carrinho, a finalização pelo WhatsApp, o painel e o Supabase continuam iguais.
+- **Nova paleta e fonte padrão (modo local):** vinho `#6e1631`, dourado champagne `#b08d3c`, fundo `#faf8f5`, par de fontes "Editorial". No modo banco, as configurações vêm do Supabase: para ver a nova paleta, rode `supabase/settings-sync.sql` no SQL Editor (ele copia as configurações do seed para o banco, sem tocar em produtos ou pedidos) ou escolha o preset **Siella** em Personalizar loja > Cores e o par **Editorial** em Tipografia.
+
 - **Banco de dados real (Supabase) — migração pronta:** o site agora pode ler e gravar no Supabase em vez de só no navegador. Com o banco migrado, o que você muda no painel aparece no site na hora, para todo mundo — sem exportar backup nem sincronizar nada. O login do painel passa a ser com o **e-mail e a senha de administrador** cadastrados no Supabase (a senha local antiga não vale mais). As fotos enviadas no painel vão para o Storage (bucket `produtos`) e o site guarda só a URL. Se o banco estiver fora do ar ou vazio (migração ainda não rodada), a loja continua funcionando no modo local, com o catálogo padrão — o site nunca fica em branco por causa do banco. **Para ativar:** rode `supabase/seed-migration.sql` no SQL Editor (o arquivo já vem com os 7 produtos e as configurações atuais) e entre no painel com o e-mail e a senha que você criou. Veja a seção "Banco de dados (Supabase)" abaixo.
 - **O site agora se atualiza sozinho:** quem já visitou a loja passa a ver a versão nova automaticamente na próxima visita — sem limpar cache nem apagar dados. Cada publicação tem um número de versão (`Loja.Seed.VERSION` em `js/core/seed.js`): quando ele muda, o navegador baixa os arquivos novos (`?v=`) e, no modo local, aplica o catálogo e as configurações novos por conta própria, mantendo os pedidos e a senha do painel. No modo banco, a versão não reescreve o catálogo do banco — o banco é a verdade. Veja a seção "Como o site se atualiza sozinho" abaixo.
 - **Seção "Sobre a Siella" mais dinâmica:** o texto grande agora revela palavra por palavra conforme a rolagem (as palavras começam apagadas e ganham cor ao entrar na tela), no computador e no celular, sem travar a rolagem. As palavras-chave *detalhes* e *Diamantino* ganham itálico serifado e um sublinhado dourado que cresce junto com a revelação. A seção tem rótulo "Sobre a Siella", divisor dourado fino e um fundo creme/dourado bem suave, e os dados de contato do lado direito aparecem com ícones discretos (telefone, e-mail, endereço e horário) ao lado do botão do WhatsApp. O texto, o número e os dados não mudaram — só a apresentação. Quem prefere menos movimento (configuração do sistema) vê o texto inteiro de uma vez, sem animação.
@@ -37,8 +40,8 @@ A senha do painel agora é a do seu usuário no Supabase (e-mail + senha) e **é
 
 **Como funciona agora (modo local):**
 
-1. **Versão do seed:** `js/core/seed.js` tem `Loja.Seed.VERSION` (ex.: `'2026-12-08-07'`). Na abertura, o site compara essa versão com a guardada no navegador (`seedVersion`). Se for diferente, ele aplica o catálogo e as configurações novos **sozinho** (`Repo.data.applySeedUpdate()`), mantendo os **pedidos** (sem apagar e sem renumerar). Na primeira visita, o site nasce com o seed normalmente.
-2. **Versão nos arquivos (`?v=`):** `index.html` e `admin.html` carregam os CSS e JS com `?v=2026-12-08-07`. Quando a versão muda, o endereço do arquivo muda junto e o navegador baixa o código novo em vez de usar o guardado.
+1. **Versão do seed:** `js/core/seed.js` tem `Loja.Seed.VERSION` (ex.: `'2026-12-09-02'`). Na abertura, o site compara essa versão com a guardada no navegador (`seedVersion`). Se for diferente, ele aplica o catálogo e as configurações novos **sozinho** (`Repo.data.applySeedUpdate()`), mantendo os **pedidos** (sem apagar e sem renumerar). Na primeira visita, o site nasce com o seed normalmente.
+2. **Versão nos arquivos (`?v=`):** `index.html` e `admin.html` carregam os CSS e JS com `?v=2026-12-09-02`. Quando a versão muda, o endereço do arquivo muda junto e o navegador baixa o código novo em vez de usar o guardado.
 3. **Restaurar backup não é desfeito:** ao restaurar um backup (ou voltar aos exemplos), a versão guardada passa a ser a atual — senão, a próxima abertura substituiria o backup restaurado pelo seed do site.
 4. **O carrinho continua seguro:** se um produto sumir do catálogo novo, ele é removido do carrinho com aviso (`Cart.sync`), sem quebrar a loja.
 
@@ -98,6 +101,7 @@ js/admin/         auth.js (login via Supabase Auth) · admin.js · pages/ (uma t
 supabase/schema.sql        esquema do banco (tabelas + RLS)
 supabase/storage.sql       políticas do bucket de fotos
 supabase/seed-migration.sql  migração inicial: 7 produtos + configurações (rodar no SQL Editor)
+supabase/settings-sync.sql   sincroniza só as configurações do seed com o banco (rodar no SQL Editor quando uma versão nova mudar cores/fontes/título)
 img/    logotipo Siella (logo-siella.jpg) e favicons em vários tamanhos
 fonts/            Archivo (licença OFL), hospedada localmente
 ```
@@ -119,6 +123,8 @@ As telas nunca falam direto com o `localStorage` nem com o banco: tudo passa por
 3. Crie seu usuário em Authentication e inclua o UUID na tabela `admins` (`insert into public.admins (user_id) values ('<UUID>');`).
 4. Rode `supabase/seed-migration.sql` no SQL Editor — ele insere as configurações, a categoria Acessórios, os 7 produtos e os metadados (é idempotente: pode rodar de novo sem duplicar). Ele **não** migra pedidos.
 5. Entre no painel com o e-mail e a senha que você criou.
+
+**Quando uma versão nova mudar as configurações (cores, fontes, título):** no modo banco o seed não reescreve nada sozinho — rode `supabase/settings-sync.sql` no SQL Editor (gerado a partir do `DEFAULT_SETTINGS` do seed; atualiza só a linha de settings e a meta `seedVersion`, sem tocar em produtos ou pedidos) ou mude direto no painel, que vale na hora.
 
 **Se o projeto pausar:** o Supabase pausa projetos gratuitos sem uso. A loja continua funcionando no modo local para os visitantes (o painel avisa que o banco está fora do ar). Para voltar, reative o projeto no painel do Supabase — os dados continuam lá.
 

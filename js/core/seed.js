@@ -27,18 +27,18 @@
 
   const DEFAULT_SETTINGS = {
     storeName: 'Siella',
-    tagline: 'Semijoias | Acessorios',
+    tagline: 'Semijoias | Acessórios',
     description:
       'A Siella é uma loja de semijoias e acessórios que acredita no poder dos detalhes. Trabalhamos com uma curadoria de peças selecionadas para realçar sua essência, valorizar seu estilo e tornar cada momento ainda mais especial. Estamos em Diamantino - MT, realizamos envios para todo o Brasil e atendemos pelo WhatsApp. Acompanhe nossas lives semanais e descubra novidades!',
     logo: 'img/logo-siella.jpg',
     banner: 'img/banner.jpg',
-    heroTitle: 'SIELLA | SEMIJOIAS E ACESSÓRIOS',
+    heroTitle: 'Semijoias e acessórios para realçar a sua essência',
     heroText:
       'Descubra semijoias e acessórios escolhidos para valorizar sua beleza e elevar seu estilo. Encontre peças especiais para todos os momentos. Faça seu pedido pelo WhatsApp!',
     heroCta: 'Conheça nossas peças',
-    colors: { primary: '#7a1f3d', highlight: '#dcb31e', background: '#f1ecec', ink: '#1d1215' },
-    fontPair: 'luxo',
-    titleEffect: 'gradient',
+    colors: { primary: '#6e1631', highlight: '#b08d3c', background: '#faf8f5', ink: '#16110f' },
+    fontPair: 'editorial',
+    titleEffect: 'italic',
     whatsapp: '65984190364',
     instagram: '@sielladesign',
     email: '',
@@ -145,7 +145,7 @@
        o catálogo de todo mundo, mude no painel (vale na
        hora) ou rode o SQL de migração. Veja o README,
        seção "Como o site se atualiza". */
-    VERSION: '2026-12-08-07',
+    VERSION: '2026-12-09-02',
     DEFAULT_SETTINGS,
     build() {
       return {
